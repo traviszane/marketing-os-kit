@@ -1,0 +1,260 @@
+---
+import "../styles/global.css";
+import { QUESTIONS } from "../lib/config";
+import { MODULES } from "../lib/manifest";
+import { loadContent } from "../lib/content-index";
+
+const content = loadContent();
+const fileCount = Object.keys(content).filter((p) => !p.startsWith("_")).length;
+const contentJson = JSON.stringify(content).replace(/</g, "\\u003c");
+
+const CONTACT = "mailto:travis@traviszane.com?subject=Custom%20Marketing%20OS";
+const title = "Marketing OS Kit — Travis Zane";
+const description =
+  "A Marketing OS you'll actually use. Answer 4 questions, download a customized kit of AI skills, worksheets, and guardrails. No email gate.";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={Astro.site} />
+    <meta property="og:title" content="A Marketing OS you'll actually use." />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.site} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#df2321" />
+  </head>
+  <body class="min-h-screen">
+    <!-- Top bar -->
+    <header class="border-b border-rule">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+        <a href="https://traviszane.com" target="_blank" rel="noopener" class="label flex items-center gap-2 hover:text-red">
+          <span class="inline-block h-2.5 w-2.5 bg-red"></span> By Travis Zane
+        </a>
+        <nav class="label flex gap-5 text-muted">
+          <a href="#build" class="hover:text-red">Build</a>
+          <a href="#architecture" class="hidden hover:text-red sm:inline">Architecture</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="mx-auto max-w-6xl px-4 pt-14 pb-16 sm:px-6 sm:pt-24 sm:pb-24">
+        <p class="label mb-6 text-red">Marketing OS Kit · v1 · Free</p>
+        <h1 class="font-display text-[clamp(3rem,11vw,8.5rem)] leading-[0.88] tracking-tight uppercase">
+          A Marketing OS<br />you'll actually use<span class="text-red">.</span>
+        </h1>
+        <div class="mt-10 grid gap-8 border-t-2 border-ink pt-6 sm:grid-cols-[1fr_auto] sm:items-end">
+          <p class="max-w-xl text-lg leading-relaxed sm:text-xl">
+            No email gate. Zero AI slop. Answer 4 questions to assemble your No-Code or Builder kit in 30 seconds.
+          </p>
+          <a
+            href="#build"
+            class="label inline-flex items-center justify-center gap-3 bg-red px-6 py-4 text-sm text-white transition-colors hover:bg-red-deep"
+          >
+            Build my kit <span aria-hidden="true">↓</span>
+          </a>
+        </div>
+        <ul class="label mt-8 flex flex-wrap gap-x-6 gap-y-2 text-muted">
+          <li>{fileCount} source files</li>
+          <li>Built in your browser</li>
+          <li>0 cookies · 0 trackers</li>
+          <li>Works with Claude, ChatGPT, Gemini</li>
+        </ul>
+      </section>
+
+      <!-- Configurator -->
+      <section id="build" class="scroll-mt-4 border-t border-rule">
+        <div class="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-14 lg:py-20">
+          <form id="configurator" class="space-y-10" novalidate>
+            <div>
+              <p class="label text-red">The configurator</p>
+              <h2 class="mt-2 font-display text-4xl uppercase sm:text-5xl">Four questions.</h2>
+            </div>
+            {
+              QUESTIONS.map((q) => (
+                <fieldset class="border-t border-ink pt-4">
+                  <legend class="float-left mb-4 flex w-full items-baseline gap-3">
+                    <span class="label text-red">Q{q.number}</span>
+                    <span class="text-lg font-semibold sm:text-xl">{q.title}</span>
+                  </legend>
+                  <div class={`clear-both grid gap-2.5 ${q.options.length === 2 ? "sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2" : "sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3"}`}>
+                    {q.options.map((o) => (
+                      <label class="opt relative block cursor-pointer">
+                        <input type="radio" name={q.key} value={o.id} required />
+                        <span class="card flex h-full gap-3 p-3.5">
+                          <span class="dot" aria-hidden="true" />
+                          <span>
+                            <span class="block leading-snug font-semibold">{o.label}</span>
+                            <span class="mt-1 block text-sm leading-snug text-muted">{o.hint}</span>
+                          </span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ))
+            }
+          </form>
+
+          <!-- Live preview -->
+          <aside class="lg:sticky lg:top-6 lg:self-start" aria-labelledby="preview-title">
+            <div class="bg-panel text-panel-ink">
+              <div class="flex items-center justify-between border-b border-white/10 px-4 py-3">
+                <h2 id="preview-title" class="label text-panel-muted">Live preview</h2>
+                <p class="label text-panel-muted"><span id="file-count">0</span> files</p>
+              </div>
+              <div class="max-h-[60vh] overflow-auto px-4 py-4 font-mono text-[0.78rem] leading-[1.65] sm:text-[0.82rem]">
+                <p id="tree-root" class="font-bold text-white">marketing-os-kit/</p>
+                <ul id="tree" class="whitespace-pre" aria-live="polite"></ul>
+              </div>
+              <details id="peek" class="border-t border-white/10">
+                <summary class="label cursor-pointer px-4 py-3 text-panel-muted hover:text-white">
+                  Peek at START_HERE.md
+                </summary>
+                <pre id="start-here" class="max-h-80 overflow-auto px-4 pb-4 font-mono text-[0.72rem] leading-relaxed whitespace-pre-wrap text-panel-muted"></pre>
+              </details>
+              <div class="border-t border-white/10 p-4">
+                <button
+                  id="download"
+                  type="button"
+                  disabled
+                  class="label flex w-full items-center justify-center gap-3 bg-red px-5 py-4 text-sm text-white transition-colors hover:bg-red-deep disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-panel-muted"
+                >
+                  <span id="download-label">Answer 4 more to download</span>
+                </button>
+                <p id="zip-name" class="label mt-3 text-center text-panel-muted"></p>
+              </div>
+            </div>
+
+            <div id="done" hidden class="mt-4 border-l-4 border-red bg-red/5 p-4" role="status" tabindex="-1">
+              <p class="font-semibold">Your kit is downloading.</p>
+              <p class="mt-1 text-sm leading-relaxed">
+                Unzip it and open <code class="font-mono text-[0.85em]">START_HERE.md</code> first. Setup takes about 30 minutes.
+              </p>
+              <p class="mt-4 border-t border-rule pt-3 text-sm text-muted">
+                Built by Travis Zane. Want a custom version wired into your team's stack?
+                <a href={CONTACT} target="_blank" rel="noopener" class="underline decoration-red underline-offset-2 hover:text-red">Get in touch</a>.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Architecture -->
+      <section id="architecture" class="scroll-mt-4 border-t-2 border-ink">
+        <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+          <p class="label text-red">For hiring managers &amp; builders</p>
+          <h2 class="mt-2 max-w-3xl font-display text-4xl leading-[0.95] uppercase sm:text-6xl">
+            Code does the plumbing. AI drafts. Humans approve.
+          </h2>
+          <p class="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
+            Most "AI marketing systems" fail because the model is asked to do everything: decide, route, write, and publish. This kit
+            splits those jobs by what each layer is reliable at.
+          </p>
+
+          <ol class="mt-12 grid gap-px border border-rule bg-rule md:grid-cols-3">
+            <li class="bg-paper p-6">
+              <p class="label text-red">01 · Deterministic plumbing</p>
+              <h3 class="mt-3 text-xl font-semibold">Same answers, same zip.</h3>
+              <p class="mt-3 leading-relaxed text-muted">
+                Assembly is a pure function: <code class="font-mono text-[0.85em] text-ink">buildManifest(answers, paths)</code>.
+                No model picks your files. The Builder Kit's trend radar scores feeds with readable keyword weights, so every result
+                is explainable and every bug is fixable in YAML.
+              </p>
+            </li>
+            <li class="bg-paper p-6">
+              <p class="label text-red">02 · Markdown is the source of truth</p>
+              <h3 class="mt-3 text-xl font-semibold">One folder, every surface.</h3>
+              <p class="mt-3 leading-relaxed text-muted">
+                Every template, skill, and even the START_HERE copy lives in <code class="font-mono text-[0.85em] text-ink">/content</code>
+                as plain Markdown, CSV, YAML, and Python. The site, the zip, and your AI tool all read the same files. Edit once,
+                rebuild, done.
+              </p>
+            </li>
+            <li class="bg-paper p-6">
+              <p class="label text-red">03 · Human-in-the-loop gates</p>
+              <h3 class="mt-3 text-xl font-semibold">Nothing publishes itself.</h3>
+              <p class="mt-3 leading-relaxed text-muted">
+                Every skill ends in "ready for review," missing facts surface as <code class="font-mono text-[0.85em] text-ink">[CONFIRM FACT]</code>,
+                and the weekly GitHub Action's only write is a pull request. Merging is the approval.
+              </p>
+            </li>
+          </ol>
+
+          <div class="mt-12 grid gap-10 lg:grid-cols-[1.2fr_1fr]">
+            <div>
+              <p class="label mb-3 text-muted">The pipeline (all client-side)</p>
+              <pre class="overflow-x-auto bg-panel p-5 font-mono text-[0.78rem] leading-relaxed text-panel-ink sm:text-[0.85rem]"><span class="text-panel-muted">// build time (Astro, static)</span>
+/content/**            <span class="text-red">→</span> loadContent()      <span class="text-panel-muted">// {"{ path: text }"} embedded as JSON</span>
+
+<span class="text-panel-muted">// in your browser</span>
+4 answers              <span class="text-red">→</span> selectModules()    <span class="text-panel-muted">// rule table, 8 modules</span>
+                       <span class="text-red">→</span> buildManifest()    <span class="text-panel-muted">// exact, sorted file list</span>
+                       <span class="text-red">→</span> renderStartHere()  <span class="text-panel-muted">// partials + {"{{#if folder}}"}</span>
+                       <span class="text-red">→</span> JSZip → Blob       <span class="text-panel-muted">// lazy-loaded on click</span></pre>
+            </div>
+            <div>
+              <p class="label mb-3 text-muted">Assembly rules</p>
+              <table class="w-full border-collapse text-sm">
+                <tbody>
+                  {
+                    MODULES.map((m) => {
+                      const rule =
+                        m.folder === "02-get-found" ? "Local / Service" :
+                        m.folder === "04-launch-kit" ? "Startup / Tech" :
+                        m.folder === "06-trend-radar" || m.folder === "builder-kit" ? "Builder Kit" : "Always";
+                      return (
+                        <tr class="border-t border-rule">
+                          <td class="py-2 pr-3 font-mono text-[0.8rem]">{m.folder}/</td>
+                          <td class={`label py-2 text-right ${rule === "Always" ? "text-muted" : "text-red"}`}>{rule}</td>
+                        </tr>
+                      );
+                    })
+                  }
+                </tbody>
+              </table>
+              <p class="mt-4 text-sm leading-relaxed text-muted">
+                Q3 and Q4 don't change the file list; they rewrite <code class="font-mono">START_HERE.md</code>. Unit tests pin the exact
+                manifest for six answer combinations and check that START_HERE never references a file that isn't shipped.
+              </p>
+            </div>
+          </div>
+
+          <ul class="label mt-12 flex flex-wrap gap-x-8 gap-y-2 border-t border-rule pt-6 text-muted">
+            <li>Astro (static)</li>
+            <li>Tailwind CSS</li>
+            <li>JSZip</li>
+            <li>Vitest</li>
+            <li>Cloudflare Pages</li>
+            <li>$0 / month</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-rule">
+      <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted sm:flex-row sm:justify-between sm:px-6">
+        <p>© 2026 Travis Zane. Kit contents free to use and adapt.</p>
+        <p>
+          <a href="https://traviszane.com" target="_blank" rel="noopener" class="hover:text-red">traviszane.com</a>
+          <span aria-hidden="true"> · </span>
+          <a href={CONTACT} target="_blank" rel="noopener" class="hover:text-red">Get in touch</a>
+        </p>
+      </div>
+    </footer>
+
+    <script type="application/json" id="kit-content" set:html={contentJson} />
+    <script>
+      import { mount } from "../scripts/app";
+      mount();
+    </script>
+  </body>
+</html>

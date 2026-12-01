@@ -1,0 +1,90 @@
+@import "tailwindcss";
+@import "@fontsource/anton/400.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/700.css";
+
+/* Palette matches traviszane.com "marketer" class. */
+@theme {
+  --color-paper: #fafafc;
+  --color-ink: #131019;
+  --color-muted: #55525c;
+  --color-rule: #d9d6e0;
+  --color-red: #df2321;
+  --color-red-deep: #b41a18;
+  --color-panel: #131019;
+  --color-panel-ink: #f2f0f5;
+  --color-panel-muted: #9a96a3;
+
+  --font-display: "Anton", "Impact", sans-serif;
+  --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #0d0b11;
+    --color-ink: #f2f0f5;
+    --color-muted: #a9a5b2;
+    --color-rule: #2c2834;
+    --color-red: #ff3b38;
+    --color-red-deep: #df2321;
+    --color-panel: #1a1721;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--color-red); color: #fff; }
+
+:focus-visible {
+  outline: 2px solid var(--color-red);
+  outline-offset: 3px;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Radio cards */
+.opt input { position: absolute; opacity: 0; pointer-events: none; }
+.opt .card {
+  border: 1.5px solid var(--color-rule);
+  transition: border-color 120ms, background-color 120ms, transform 120ms;
+}
+.opt:hover .card { border-color: var(--color-ink); }
+.opt input:focus-visible + .card { outline: 2px solid var(--color-red); outline-offset: 3px; }
+.opt input:checked + .card {
+  border-color: var(--color-red);
+  background: color-mix(in oklab, var(--color-red) 6%, transparent);
+}
+.opt .dot {
+  width: 0.9rem; height: 0.9rem; border-radius: 999px;
+  border: 1.5px solid var(--color-muted);
+  flex: none; margin-top: 0.2rem;
+}
+.opt input:checked + .card .dot {
+  border-color: var(--color-red);
+  background: radial-gradient(circle, var(--color-red) 45%, transparent 50%);
+}
+
+/* Tree lines that were just added flash red */
+@keyframes added { from { color: #ff6b69; } to { color: inherit; } }
+.tree-new { animation: added 1.2s ease-out; }

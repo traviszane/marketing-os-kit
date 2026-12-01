@@ -1,0 +1,63 @@
+/**
+ * Builds the tailored START_HERE.md from partials in /content/_start-here.
+ * Partials support one tiny directive so copy stays honest about what's in the zip:
+ *   {{#if 02-get-found}} ...shown only if that folder ships... {{/if}}
+ *   {{#if !02-get-found}} ...shown only if it doesn't... {{/if}}
+ */
+
+import { labelFor, type KitAnswers } from "./config";
+import { selectModules, selectedFolders } from "./manifest";
+
+const IF_BLOCK = /\{\{#if (!?)([\w-]+)\}\}\n?([\s\S]*?)\{\{\/if\}\}\n?/g;
+
+export function applyConditionals(text: string, folders: Set<string>): string {
+  return text.replace(IF_BLOCK, (_m, neg: string, folder: string, body: string) =>
+    folders.has(folder) !== (neg === "!") ? body : "",
+  );
+}
+
+export const partialPaths = (a: Pick<KitAnswers, "ai" | "bottleneck">) => ({
+  ai: `_start-here/ai-tools/setup-${a.ai}.md`,
+  bottleneck: `_start-here/bottlenecks/${a.bottleneck}.md`,
+});
+
+export function renderStartHere(answers: KitAnswers, content: Record<string, string>): string {
+  const folders = selectedFolders(answers);
+  const paths = partialPaths(answers);
+  const read = (p: string) => {
+    const text = content[p];
+    if (text === undefined) throw new Error(`Missing START_HERE partial: ${p}`);
+    return applyConditionals(text, folders).trim();
+  };
+
+  const modules = selectModules(answers)
+    .map((m) => `- **\`${m.folder}/\`** — ${m.description}`)
+    .join("\n");
+
+  return [
+    "# START HERE — Your Marketing OS",
+    "",
+    `Built for: **${labelFor("business", answers.business)}** · **${labelFor("setup", answers.setup)}** · **${labelFor("ai", answers.ai)}** · bottleneck: **${labelFor("bottleneck", answers.bottleneck)}**`,
+    "",
+    "Read this file top to bottom once. Setup takes about 30 minutes; after that the system runs on roughly 20 minutes a week.",
+    "",
+    read(paths.ai),
+    "",
+    read(paths.bottleneck),
+    "",
+    "## What's in your kit",
+    "",
+    modules,
+    "",
+    "## The three rules",
+    "",
+    "1. **AI drafts. You approve.** Nothing goes out without a human pass through `07-guardrails/approval-checklist.md`.",
+    "2. **Never invent facts.** Missing price, date, or claim? The draft says `[CONFIRM FACT]` until you fill it.",
+    "3. **Markdown is the source of truth.** Edit the files in this kit, then re-upload. Your AI tool is a reader, not the archive.",
+    "",
+    "---",
+    "",
+    "Built by Travis Zane — https://traviszane.com. Free to use and adapt for your own business.",
+    "",
+  ].join("\n");
+}

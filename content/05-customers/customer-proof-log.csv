@@ -1,0 +1,2 @@
+date,customer_or_segment,source,raw_quote_or_observation,outcome_or_result,permission_to_quote,used_in,notes
+2026-01-15,Example: repeat client (first name only),Google review,"""Paste the exact words here. Don't polish them.""",What changed for them (time saved / result / feeling),no,,Ask permission before using a name

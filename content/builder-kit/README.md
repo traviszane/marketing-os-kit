@@ -1,0 +1,30 @@
+# Marketing OS — Builder Kit
+
+This starter repo runs lightweight, deterministic marketing automations using GitHub Actions and Python—without turning AI into an unreviewed publisher.
+
+## What's Included
+- `../06-trend-radar/config.example.yaml` — Topics, keywords, and RSS/feed sources to monitor.
+- `../06-trend-radar/collector.py` — Fetches and deduplicates recent items into a local JSON file.
+- `../06-trend-radar/classifier.py` — Scores items against your target topics and writes a Markdown draft digest.
+- `.github/workflows/weekly-digest.yml` — Scheduled run that opens a pull request with the draft digest. Merging the PR is the approval gate.
+- `.env.example` — Local settings. Nothing in this kit needs a paid API key.
+
+## Setup (About 30–60 Minutes)
+1. Create a new GitHub repo and push the whole unzipped kit folder as the repo root.
+2. Move `builder-kit/.github/` to the repo root (GitHub only runs workflows from `/.github/workflows/`).
+3. Copy `06-trend-radar/config.example.yaml` to `06-trend-radar/config.yaml` and fill in your niche feeds and keywords. Commit it.
+4. Copy `builder-kit/.env.example` to `.env` at the repo root for local runs (never commit `.env`).
+5. Verify locally:
+   ```bash
+   pip install -r 06-trend-radar/requirements.txt
+   python 06-trend-radar/collector.py
+   python 06-trend-radar/classifier.py
+   ```
+   You should see `digests/YYYY-MM-DD-draft.md`.
+6. In GitHub: **Settings → Actions → General → Workflow permissions**, enable "Allow GitHub Actions to create and approve pull requests."
+7. Run the workflow once manually (**Actions → Weekly Trend Digest → Run workflow**) and review the PR it opens.
+
+## The Rules This Kit Follows
+- **Deterministic plumbing.** Fetching, deduplicating, and scoring are plain code. Same input, same output. No model decides what you see.
+- **AI is optional and downstream.** Paste the approved digest into your AI tool with `03-content-engine/idea-to-draft-skill.md` if you want drafts.
+- **Nothing publishes itself.** The workflow's only write action is opening a PR. A human reads, edits, and merges—or closes it.

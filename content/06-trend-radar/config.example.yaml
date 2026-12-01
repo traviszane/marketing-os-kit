@@ -1,0 +1,30 @@
+# Trend Radar config
+# Copy to config.yaml (same folder) and edit. Keep the list short: 5–15 feeds you actually trust.
+
+feeds:
+  # Any RSS or Atom URL works: industry blogs, competitor changelogs, subreddit .rss, Google Alerts RSS.
+  - name: Example Industry Blog
+    url: https://example.com/feed.xml
+  - name: Example Subreddit
+    url: https://www.reddit.com/r/smallbusiness/.rss
+
+topics:
+  # Each topic gets a score boost when its keywords appear in an item's title or summary.
+  # weight: how much one keyword hit is worth. Title hits count double.
+  - name: AI search & AEO
+    weight: 2
+    keywords: ["ai overview", "aeo", "answer engine", "chatgpt search", "perplexity", "google business profile"]
+  - name: Pricing & offers
+    weight: 1
+    keywords: ["pricing", "price increase", "discount", "subscription"]
+  - name: Customer complaints
+    weight: 2
+    keywords: ["frustrated", "switched from", "alternative to", "doesn't work", "cancelled"]
+
+exclude:
+  # Items containing any of these (case-insensitive) are dropped before scoring.
+  keywords: ["sponsored", "giveaway", "webinar replay"]
+
+digest:
+  title: Weekly Trend Digest
+  max_items: 15
