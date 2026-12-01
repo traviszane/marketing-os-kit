@@ -18,7 +18,7 @@ bun run build      # static output in dist/
 
 To add a template, drop the file in the right `/content/<module>/` folder, then update the expected lists in `tests/manifest.test.ts` (the tests pin exact manifests on purpose).
 
-## Deploy (Cloudflare Pages)
-- Build command: `bun run build` · Output directory: `dist`
-- Custom domain: `kit.traviszane.com` (change `site` in `astro.config.mjs` if you use `os.`)
+## Deploy (Cloudflare)
+- `bun run deploy` builds and uploads `dist/` as a static-assets-only Worker (Cloudflare Pages now runs on Workers). Config: `wrangler.jsonc`.
+- Live at https://kit.traviszane.com (custom domain set in `wrangler.jsonc`) and https://marketing-os-kit.traviszane.workers.dev.
 - `public/_headers` sets a strict CSP and long-cache headers for `/_astro/*`.
