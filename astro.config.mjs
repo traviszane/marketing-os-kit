@@ -5,5 +5,6 @@ export default defineConfig({
   site: "https://kit.traviszane.com",
   output: "static",
   build: { inlineStylesheets: "auto" },
-  vite: { plugins: [tailwindcss()] },
+  // assetsInlineLimit: 0 keeps every font a real file, so the strict CSP (font-src 'self') never blocks a data: URI.
+  vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0 } },
 });

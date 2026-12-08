@@ -21,4 +21,4 @@ To add a template, drop the file in the right `/content/<module>/` folder (add a
 ## Deploy (Cloudflare)
 - `bun run deploy` builds and uploads `dist/` as a static-assets-only Worker (Cloudflare Pages now runs on Workers). Config: `wrangler.jsonc`.
 - Live at https://kit.traviszane.com (custom domain set in `wrangler.jsonc`) and https://marketing-os-kit.traviszane.workers.dev.
-- `public/_headers` sets a strict CSP and long-cache headers for `/_astro/*`.
+- `public/_headers` sets a strict CSP. Assets use Cloudflare's default revalidation; don't add an `immutable` rule for `/_astro/*`, because it would also cache 404s from the few seconds before new assets propagate.
