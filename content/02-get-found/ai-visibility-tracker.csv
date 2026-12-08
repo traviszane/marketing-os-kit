@@ -1,0 +1,4 @@
+date,engine,question_asked,were_we_mentioned,facts_accurate,our_page_cited,who_was_cited_instead,what_was_wrong_or_missing,fix_planned,fix_done_date
+2026-01-05,ChatGPT,"Example: how much does [service] cost in [city]?",no,n/a,,Competitor A (pricing page),No public pricing on our site,"Add ""starting at"" prices to /pricing in plain text",
+2026-01-05,Perplexity,"Example: best [category] for [audience]",yes,partly,no,Directory listing,Old hours listed on directory,Update directory listing + add hours to /about,
+2026-01-05,Google AI Overviews,"Example: [your brand] vs [competitor]",yes,yes,yes,,,,

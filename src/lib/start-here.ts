@@ -1,24 +1,32 @@
 /**
  * Builds the tailored START_HERE.md from partials in /content/_start-here.
  * Partials support one tiny directive so copy stays honest about what's in the zip:
- *   {{#if 02-get-found}} ...shown only if that folder ships... {{/if}}
- *   {{#if !02-get-found}} ...shown only if it doesn't... {{/if}}
+ *   {{#if 04-launch-kit}} ...shown only if that folder ships... {{/if}}
+ *   {{#if !04-launch-kit}} ...shown only if it doesn't... {{/if}}
+ *   {{#if business:local}} ...shown only for that answer (any KitAnswers key)... {{/if}}
+ * Blocks don't nest.
  */
 
 import { labelFor, type KitAnswers } from "./config";
 import { selectModules, selectedFolders } from "./manifest";
 
-const IF_BLOCK = /\{\{#if (!?)([\w-]+)\}\}\n?([\s\S]*?)\{\{\/if\}\}\n?/g;
+const IF_BLOCK = /\{\{#if (!?)([\w-]+)(?::([\w-]+))?\}\}\n?([\s\S]*?)\{\{\/if\}\}\n?/g;
 
-export function applyConditionals(text: string, folders: Set<string>): string {
-  return text.replace(IF_BLOCK, (_m, neg: string, folder: string, body: string) =>
-    folders.has(folder) !== (neg === "!") ? body : "",
-  );
+export function applyConditionals(
+  text: string,
+  folders: Set<string>,
+  answers: Partial<KitAnswers> = {},
+): string {
+  return text.replace(IF_BLOCK, (_m, neg: string, name: string, value: string | undefined, body: string) => {
+    const hit = value === undefined ? folders.has(name) : answers[name as keyof KitAnswers] === value;
+    return hit !== (neg === "!") ? body : "";
+  }).replace(/\n{3,}/g, "\n\n");
 }
 
 export const partialPaths = (a: Pick<KitAnswers, "ai" | "bottleneck">) => ({
   ai: `_start-here/ai-tools/setup-${a.ai}.md`,
   bottleneck: `_start-here/bottlenecks/${a.bottleneck}.md`,
+  aeoAx: "_start-here/aeo-ax.md",
 });
 
 export function renderStartHere(answers: KitAnswers, content: Record<string, string>): string {
@@ -27,7 +35,7 @@ export function renderStartHere(answers: KitAnswers, content: Record<string, str
   const read = (p: string) => {
     const text = content[p];
     if (text === undefined) throw new Error(`Missing START_HERE partial: ${p}`);
-    return applyConditionals(text, folders).trim();
+    return applyConditionals(text, folders, answers).trim();
   };
 
   const modules = selectModules(answers)
@@ -45,6 +53,8 @@ export function renderStartHere(answers: KitAnswers, content: Record<string, str
     "",
     read(paths.bottleneck),
     "",
+    // The Getting Found plan already covers the AEO + AX baseline in depth.
+    ...(answers.bottleneck === "getting-found" ? [] : [read(paths.aeoAx), ""]),
     "## What's in your kit",
     "",
     modules,

@@ -1,7 +1,7 @@
 ---
 import "../styles/global.css";
 import { QUESTIONS } from "../lib/config";
-import { MODULES } from "../lib/manifest";
+import { FILE_RULES, MODULES } from "../lib/manifest";
 import { loadContent } from "../lib/content-index";
 
 const content = loadContent();
@@ -11,7 +11,7 @@ const contentJson = JSON.stringify(content).replace(/</g, "\\u003c");
 const CONTACT = "mailto:travis@traviszane.com?subject=Custom%20Marketing%20OS";
 const title = "Marketing OS Kit — Travis Zane";
 const description =
-  "A Marketing OS you'll actually use. Answer 4 questions, download a customized kit of AI skills, worksheets, and guardrails. No email gate.";
+  "A Marketing OS you'll actually use. Answer 4 questions, download a customized kit of AI skills, AEO + AX templates, worksheets, and guardrails. No email gate.";
 ---
 
 <!doctype html>
@@ -72,6 +72,7 @@ const description =
           <li>{fileCount} source files</li>
           <li>Built in your browser</li>
           <li>0 cookies · 0 trackers</li>
+          <li>AEO + AX for every kit</li>
           <li>Works with Claude, ChatGPT, Gemini</li>
         </ul>
       </section>
@@ -202,9 +203,9 @@ const description =
 /content/**            <span class="text-red">→</span> loadContent()      <span class="text-panel-muted">// {"{ path: text }"} embedded as JSON</span>
 
 <span class="text-panel-muted">// in your browser</span>
-4 answers              <span class="text-red">→</span> selectModules()    <span class="text-panel-muted">// rule table, 8 modules</span>
+4 answers              <span class="text-red">→</span> selectModules()    <span class="text-panel-muted">// 8 folder rules + file rules</span>
                        <span class="text-red">→</span> buildManifest()    <span class="text-panel-muted">// exact, sorted file list</span>
-                       <span class="text-red">→</span> renderStartHere()  <span class="text-panel-muted">// partials + {"{{#if folder}}"}</span>
+                       <span class="text-red">→</span> renderStartHere()  <span class="text-panel-muted">// partials + {"{{#if …}}"} blocks</span>
                        <span class="text-red">→</span> JSZip → Blob       <span class="text-panel-muted">// lazy-loaded on click</span></pre>
             </div>
             <div>
@@ -212,24 +213,20 @@ const description =
               <table class="w-full border-collapse text-sm">
                 <tbody>
                   {
-                    MODULES.map((m) => {
-                      const rule =
-                        m.folder === "02-get-found" ? "Local / Service" :
-                        m.folder === "04-launch-kit" ? "Startup / Tech" :
-                        m.folder === "06-trend-radar" || m.folder === "builder-kit" ? "Builder Kit" : "Always";
-                      return (
-                        <tr class="border-t border-rule">
-                          <td class="py-2 pr-3 font-mono text-[0.8rem]">{m.folder}/</td>
-                          <td class={`label py-2 text-right ${rule === "Always" ? "text-muted" : "text-red"}`}>{rule}</td>
-                        </tr>
-                      );
-                    })
+                    MODULES.map((m) => (
+                      <tr class="border-t border-rule">
+                        <td class="py-2 pr-3 font-mono text-[0.8rem]">{m.folder}/</td>
+                        <td class={`label py-2 text-right ${m.when === "Always" ? "text-muted" : "text-red"}`}>{m.when}</td>
+                      </tr>
+                    ))
                   }
                 </tbody>
               </table>
               <p class="mt-4 text-sm leading-relaxed text-muted">
-                Q3 and Q4 don't change the file list; they rewrite <code class="font-mono">START_HERE.md</code>. Unit tests pin the exact
-                manifest for six answer combinations and check that START_HERE never references a file that isn't shipped.
+                Inside <code class="font-mono">02-get-found/</code>, {FILE_RULES.length} file rules tailor AEO + AX to each business type
+                (LocalBusiness, SoftwareApplication, or Person schema; listings, comparison pages, or entity checklists). Q3 and Q4 don't
+                change the file list; they rewrite <code class="font-mono">START_HERE.md</code>. Unit tests pin the exact manifest for all
+                54 answer combinations and check that no shipped file points to a file that isn't in the zip.
               </p>
             </div>
           </div>
@@ -239,7 +236,7 @@ const description =
             <li>Tailwind CSS</li>
             <li>JSZip</li>
             <li>Vitest</li>
-            <li>Cloudflare Pages</li>
+            <li>Cloudflare</li>
             <li>$0 / month</li>
           </ul>
         </div>

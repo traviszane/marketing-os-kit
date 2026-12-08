@@ -14,3 +14,11 @@ Ask ChatGPT, Perplexity, and Google the 3–5 questions a real customer asks bef
 - [ ] Are you mentioned accurately?
 - [ ] Is any pricing, location, service scope, or positioning outdated?
 - [ ] Which competitor shows up instead, and what missing page, FAQ, or review topic explains why?
+## Agent-Ready Local Listing (AX)
+AI assistants increasingly answer "who's open near me Saturday?" and try to book for the person asking.
+- [ ] Same name, address, phone, and hours on Google Business Profile, Apple Business Connect, Bing Places, and the 1–2 directories that matter in your category (e.g. Yelp, TripAdvisor, Treatwell, Doctoralia).
+- [ ] Booking link on every listing goes straight to a working booking page, not your homepage.
+- [ ] Holiday and special hours updated before each holiday.
+- [ ] Services listed with plain-text names customers actually search ("balayage," not "Signature Glow Ritual").
+- [ ] `LocalBusiness` JSON-LD on your website matches your listing exactly (`schema-local-business.json`).
+- [ ] Review replies mention the specific service ("Glad the balayage held up through summer") so the service-quality signal is in text.

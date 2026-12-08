@@ -1,0 +1,39 @@
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "[Product name]",
+  "description": "[One-sentence positioning statement from your positioning worksheet]",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "url": "https://example.com",
+  "image": "https://example.com/og-image.png",
+  "softwareHelp": { "@type": "CreativeWork", "url": "https://example.com/docs" },
+  "releaseNotes": "https://example.com/changelog",
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "[Plan name, e.g. Starter]",
+      "price": "0",
+      "priceCurrency": "USD",
+      "url": "https://example.com/pricing"
+    },
+    {
+      "@type": "Offer",
+      "name": "[Plan name, e.g. Team]",
+      "price": "[49]",
+      "priceCurrency": "USD",
+      "url": "https://example.com/pricing"
+    }
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "[Company name]",
+    "url": "https://example.com",
+    "logo": "https://example.com/logo.png",
+    "sameAs": [
+      "https://www.linkedin.com/company/[handle]",
+      "https://github.com/[org]",
+      "https://x.com/[handle]"
+    ]
+  }
+}

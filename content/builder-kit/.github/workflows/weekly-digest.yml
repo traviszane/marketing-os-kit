@@ -1,5 +1,6 @@
 # Weekly Trend Digest
-# Collects and scores items deterministically, then opens a PR with a DRAFT digest.
+# Collects and scores items deterministically (plus an optional AX/AEO site audit),
+# then opens a PR with the DRAFT reports.
 # Merging the PR is the human approval step. This workflow never publishes anything.
 #
 # Move this file to /.github/workflows/ at your repo root before enabling Actions.
@@ -46,6 +47,15 @@ jobs:
       - name: Score and draft digest
         run: python 06-trend-radar/classifier.py
 
+      # Optional: set a repository variable AX_AUDIT_URL (Settings → Secrets and variables → Actions → Variables)
+      # to include an AX/AEO site audit in the same review PR. AX_AUDIT_PATHS takes extra paths, e.g. "/pricing,/about".
+      - name: AX / AEO site audit
+        if: ${{ vars.AX_AUDIT_URL != '' }}
+        env:
+          AX_AUDIT_URL: ${{ vars.AX_AUDIT_URL }}
+          AX_AUDIT_PATHS: ${{ vars.AX_AUDIT_PATHS }}
+        run: python 02-get-found/ax-site-audit.py --out "digests/$(date -u +%F)-ax-audit.md"
+
       - name: Open review PR
         uses: peter-evans/create-pull-request@v6
         with:
@@ -53,7 +63,7 @@ jobs:
           delete-branch: true
           add-paths: digests/*.md
           commit-message: "Draft trend digest for review"
-          title: "Draft trend digest — needs human review"
+          title: "Weekly digest + site audit — needs human review"
           body: |
             Automated draft. Nothing has been published.
 
@@ -61,6 +71,7 @@ jobs:
             - [ ] Skim every item. Delete anything off-topic or low quality.
             - [ ] Verify any fact you plan to reuse against the original source.
             - [ ] Note 1–2 items worth turning into content this week.
+            - [ ] If an AX audit is included: pick the top FAIL to fix this week.
 
             Close this PR to discard the draft.
           labels: needs-review

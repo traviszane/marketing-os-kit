@@ -6,7 +6,8 @@ This starter repo runs lightweight, deterministic marketing automations using Gi
 - `../06-trend-radar/config.example.yaml` — Topics, keywords, and RSS/feed sources to monitor.
 - `../06-trend-radar/collector.py` — Fetches and deduplicates recent items into a local JSON file.
 - `../06-trend-radar/classifier.py` — Scores items against your target topics and writes a Markdown draft digest.
-- `.github/workflows/weekly-digest.yml` — Scheduled run that opens a pull request with the draft digest. Merging the PR is the approval gate.
+- `../02-get-found/ax-site-audit.py` — Checks your site's AX/AEO basics: AI crawler access, `llms.txt`, sitemap, JSON-LD, text without JavaScript, labels, alt text.
+- `.github/workflows/weekly-digest.yml` — Scheduled run that opens a pull request with the draft digest (and the site audit, if configured). Merging the PR is the approval gate.
 - `.env.example` — Local settings. Nothing in this kit needs a paid API key.
 
 ## Setup (About 30–60 Minutes)
@@ -19,12 +20,14 @@ This starter repo runs lightweight, deterministic marketing automations using Gi
    pip install -r 06-trend-radar/requirements.txt
    python 06-trend-radar/collector.py
    python 06-trend-radar/classifier.py
+   python 02-get-found/ax-site-audit.py https://yourdomain.com /pricing /about
    ```
-   You should see `digests/YYYY-MM-DD-draft.md`.
+   You should see `digests/YYYY-MM-DD-draft.md` and an audit report in your terminal.
 6. In GitHub: **Settings → Actions → General → Workflow permissions**, enable "Allow GitHub Actions to create and approve pull requests."
-7. Run the workflow once manually (**Actions → Weekly Trend Digest → Run workflow**) and review the PR it opens.
+7. Optional: add repository **variables** `AX_AUDIT_URL` (your homepage) and `AX_AUDIT_PATHS` (e.g. `/pricing,/about`) under **Settings → Secrets and variables → Actions → Variables** to include the site audit in every weekly PR.
+8. Run the workflow once manually (**Actions → Weekly Trend Digest → Run workflow**) and review the PR it opens.
 
 ## The Rules This Kit Follows
-- **Deterministic plumbing.** Fetching, deduplicating, and scoring are plain code. Same input, same output. No model decides what you see.
+- **Deterministic plumbing.** Fetching, deduplicating, scoring, and auditing are plain code. Same input, same output. No model decides what you see.
 - **AI is optional and downstream.** Paste the approved digest into your AI tool with `03-content-engine/idea-to-draft-skill.md` if you want drafts.
 - **Nothing publishes itself.** The workflow's only write action is opening a PR. A human reads, edits, and merges—or closes it.

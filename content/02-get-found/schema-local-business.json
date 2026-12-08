@@ -1,0 +1,35 @@
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "[Business name, exactly as on Google Business Profile]",
+  "description": "[One-sentence positioning statement]",
+  "url": "https://example.com",
+  "telephone": "+[country code][number]",
+  "image": "https://example.com/storefront-or-work.jpg",
+  "priceRange": "[$$ or a range like MXN 800–2,500]",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "[Street and number]",
+    "addressLocality": "[City or neighborhood]",
+    "addressRegion": "[State/region]",
+    "postalCode": "[Postal code]",
+    "addressCountry": "[Two-letter country code, e.g. MX]"
+  },
+  "areaServed": "[City, neighborhoods, or region you serve]",
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      "opens": "10:00",
+      "closes": "19:00"
+    }
+  ],
+  "potentialAction": {
+    "@type": "ReserveAction",
+    "target": "https://example.com/book"
+  },
+  "sameAs": [
+    "https://www.instagram.com/[handle]",
+    "https://maps.google.com/?cid=[your GBP id]"
+  ]
+}

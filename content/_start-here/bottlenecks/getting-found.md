@@ -1,24 +1,41 @@
-## Your first week: Getting Found (SEO / AEO)
+## Your first week: Getting Found (SEO / AEO / AX)
 
-Goal: when someone asks Google, ChatGPT, or Perplexity a question you should own, the answer mentions you accurately.
+Goal: when someone asks Google, ChatGPT, Perplexity, Claude, or Gemini a question you should own, the answer mentions you accurately (**AEO**, Answer Engine Optimization). And when an AI agent visits your site for them, it can find the facts and finish the task (**AX**, Agent Experience). Everything for both lives in `02-get-found/`; skim `02-get-found/README.md` first.
 
-**Day 1 — Find the questions (20 min).** Write down the 5 questions real customers ask before buying. Use their exact words.
-{{#if 02-get-found}}
-**Day 2 — Fix the basics (30 min).** Work through `02-get-found/gbp-ai-search-checklist.md`. Accurate name, category, hours, and service descriptions beat any content trick.
+**Day 1 — Find the questions (20 min).** Write down the 5 questions real customers ask before buying. Use their exact words. Add them to `02-get-found/ai-visibility-tracker.csv`.
 
-**Day 3 — Ask the robots (15 min).** Type your 5 questions into ChatGPT, Perplexity, and Google. Note who shows up and what's wrong or missing about you.
+**Day 2 — Ask the robots (15 min).** Ask ChatGPT, Perplexity, and Google each question. Log who shows up, what's wrong or missing about you, and which page got cited instead.
 
-**Day 4 — Write one answer page (45 min).** Pick the question you lose most often. Draft it with `02-get-found/aeo-article-faq-template.md` and `03-content-engine/idea-to-draft-skill.md`. Direct answer first.
+{{#if business:local}}
+**Day 3 — Fix your listings (30 min).** Work through `02-get-found/gbp-ai-search-checklist.md`, including the agent-ready section. Accurate name, category, hours, services, and a direct booking link beat any content trick. Add `02-get-found/schema-local-business.json` to your homepage.
 
-**Day 5 — Ask for two reviews.** Use `02-get-found/review-request-scripts.md` with two recent happy customers. Reviews are how AI engines learn what you're good at.
+**Day 4 — Write one answer page (45 min).** Pick the question you lose most often. Draft it with `02-get-found/aeo-answer-skill.md` using `02-get-found/aeo-article-faq-template.md` as the structure. Direct answer first, prices in text.
+
+**Day 5 — Ask for two reviews.** Use `02-get-found/review-request-scripts.md` with two recent happy customers. Reviews that name the specific service are how AI engines learn what you're good at.
 {{/if}}
-{{#if !02-get-found}}
-**Day 2 — Ask the robots (15 min).** Type your 5 questions into ChatGPT, Perplexity, and Google. Note who shows up and what's wrong or missing about you.
 
-**Day 3 — Write one answer page (45 min).** Pick the question you lose most often. Draft it with `03-content-engine/idea-to-draft-skill.md`. Put a 50–70 word direct answer in the first paragraph, then the details, then 3–5 FAQs in your customers' exact words.
+{{#if business:startup}}
+**Day 3 — Make buying agent-ready (40 min).** Work through sections 2–3 of `02-get-found/startup-aeo-ax-playbook.md`: pricing in plain text, stable URLs for pricing/docs/security/changelog, docs readable without login. Add `02-get-found/schema-software-application.json` to your product page.
 
-**Day 4 — Repurpose it (20 min).** Run the page through `03-content-engine/repurpose-skill.md`. The "Direct Answer" output is your snippet for AI search; the rest feeds your channels.
+**Day 4 — Write your comparison page (60 min).** Pick the competitor buyers mention most. Draft "[You] vs [Them]" with `02-get-found/comparison-page-template.md` and `02-get-found/aeo-answer-skill.md`. Fair beats flattering; engines and buyers both discount one-sided pages.
 
-**Day 5 — Collect proof.** Log one customer quote in `05-customers/customer-proof-log.csv`. Specific proof on your pages is what makes answer engines trust and cite you.
+**Day 5 — Publish `llms.txt` and get corroborated (30 min).** Fill in `02-get-found/llms.txt.example` with links to product, pricing, docs, and changelog. Then refresh your review-site and marketplace profiles (section 4 of the playbook).
 {{/if}}
-**Every month after:** re-run the Day 1 questions and fix whatever is stale.
+
+{{#if business:creator}}
+**Day 3 — Become one clear entity (30 min).** Work through section 1 of `02-get-found/creator-entity-checklist.md`: same name, photo, and one-line bio everywhere, all pointing to one About page. Add `02-get-found/schema-person.json` to that page.
+
+**Day 4 — Publish one citable page (45 min).** Pick your most-asked audience question or your signature idea. Draft it with `02-get-found/aeo-answer-skill.md`. Give it a definition-style first paragraph engines can quote, plus a transcript if it started as video or audio.
+
+**Day 5 — Publish `llms.txt` (15 min).** Fill in `02-get-found/llms.txt.example` with links to your About page, best evergreen pieces, and offers.
+{{/if}}
+
+{{#if setup:builder}}
+**Builder bonus:** run `python 02-get-found/ax-site-audit.py https://yourdomain.com /pricing /about` and fix every FAIL. Set the `AX_AUDIT_URL` repository variable so the weekly PR re-checks it (`builder-kit/README.md`).
+{{/if}}
+
+{{#if !setup:builder}}
+**Day 6 (optional) — AX spot check (20 min).** Work through `02-get-found/ax-readiness-checklist.md`, section 3: ask an AI tool with browsing to find your price and complete your main action. Fix wherever it gets stuck.
+{{/if}}
+
+**Every month after:** re-ask the Day 1 questions, log results in the tracker, and fix the single worst answer.

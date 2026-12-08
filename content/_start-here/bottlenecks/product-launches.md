@@ -1,6 +1,7 @@
 ## Your first week: Product Launches
 
 Goal: your next launch reads like a clear story about a real problem, not a changelog with exclamation points.
+
 {{#if 04-launch-kit}}
 **Day 1 — Fill the worksheet (20 min).** Pick your next feature, release, or offer. Complete `04-launch-kit/launch-narrative-worksheet.md`. If you can't fill in "Before vs. After," the launch isn't ready to announce.
 
@@ -10,8 +11,9 @@ Goal: your next launch reads like a clear story about a real problem, not a chan
 
 **Day 4 — Make the long tail (15 min).** Run the approved email through `03-content-engine/repurpose-skill.md` for follow-up posts in the two weeks after launch.
 
-**Day 5 — Ship and log.** Publish, then log reactions and replies in the proof log. They're your next launch's opening line.
+**Day 5 — Ship, update the machine-readable layer, and log.** Publish, then run section 5 of `02-get-found/startup-aeo-ax-playbook.md`: dated changelog entry, docs page, pricing/JSON-LD if plans changed, and a launch FAQ linked from `llms.txt`. AI tools answer "does [you] do X?" from these pages. Log reactions and replies in the proof log; they're your next launch's opening line.
 {{/if}}
+
 {{#if !04-launch-kit}}
 **Day 1 — Define the shift (20 min).** Write three lines: what changed, who feels it first, and what they can do now that they couldn't before. If you can't, the launch isn't ready.
 
@@ -21,5 +23,5 @@ Goal: your next launch reads like a clear story about a real problem, not a chan
 
 **Day 4 — Repurpose (15 min).** Run the approved draft through `03-content-engine/repurpose-skill.md` for a post, a newsletter note, and a direct message to warm customers.
 
-**Day 5 — Launch and log.** Send the newsletter with `05-customers/newsletter-proof-template.md`, then log every reply.
+**Day 5 — Launch, make it findable, and log.** Send the newsletter with `05-customers/newsletter-proof-template.md`. Give the launch its own page with a short FAQ ("what is it, who is it for, what does it cost") drafted with `02-get-found/aeo-answer-skill.md`, and link it from your `llms.txt`. Log every reply.
 {{/if}}

@@ -1,0 +1,29 @@
+# [Business, product, or creator name]
+
+> [One sentence: what you are, who it's for, and where/how it's delivered. Reuse your positioning statement from 01-brand-foundation/positioning-worksheet.md.]
+
+[2–4 short sentences of key facts an AI should get right: location or service area, starting price or pricing model, hours or availability, what you do NOT do. Keep it factual. Update it when facts change.]
+
+## Start here
+- [About / facts page](https://example.com/about): Who we are, what we offer, key facts.
+- [Pricing](https://example.com/pricing): Current prices and what's included. Last updated [YYYY-MM-DD].
+- [Book / Sign up / Contact](https://example.com/book): The one action most visitors should take.
+
+## Answers to common questions
+- [Question customers ask most, in their words](https://example.com/faq#question-1)
+- [Second most common question](https://example.com/faq#question-2)
+- [Third most common question](https://example.com/faq#question-3)
+
+## Optional
+- [Blog or newsletter archive](https://example.com/blog)
+- [Press, podcast, or case studies](https://example.com/press)
+
+<!--
+How to use:
+1. Copy this file, replace every [bracket] and example.com link, delete this comment.
+2. Save it as plain text at your site root: https://yourdomain.com/llms.txt
+   (Webflow/Squarespace/Wix: upload as a file or use a redirect from /llms.txt to a hosted copy if root files aren't allowed.)
+3. Link only to pages that exist and render without JavaScript.
+4. Software products: also link your docs, API reference, changelog, and status page. If your docs can be served as Markdown, link those versions.
+llms.txt is a proposed convention (llmstxt.org). Some AI tools read it; none promise to. Keep it short and accurate.
+-->

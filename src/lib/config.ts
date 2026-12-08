@@ -34,9 +34,9 @@ export const QUESTIONS = [
     number: "01",
     title: "What kind of business is this for?",
     options: [
-      { id: "local", label: "Local / Service Business", hint: "Adds Google Business Profile, review scripts, local AEO." },
-      { id: "startup", label: "Startup / Tech", hint: "Adds the launch narrative + announcement rewrite skill." },
-      { id: "creator", label: "Solo Creator", hint: "The lean core: brand, content engine, audience, guardrails." },
+      { id: "local", label: "Local / Service Business", hint: "Adds Google Business Profile + agent-ready listings, review scripts, LocalBusiness schema." },
+      { id: "startup", label: "Startup / Tech", hint: "Adds the launch kit, comparison pages, and agent-ready docs + pricing playbook." },
+      { id: "creator", label: "Solo Creator", hint: "Adds an entity + citation checklist and Person schema so AI tools cite you." },
     ],
   },
   {
@@ -45,7 +45,7 @@ export const QUESTIONS = [
     title: "How technical do you want it?",
     options: [
       { id: "nocode", label: "No-Code Kit", hint: "Docs / Sheets + AI skills. Nothing to install." },
-      { id: "builder", label: "Builder Kit", hint: "Adds a GitHub repo: Python trend radar + weekly Action." },
+      { id: "builder", label: "Builder Kit", hint: "Adds a GitHub repo: Python trend radar, AX site audit, weekly Action." },
     ],
   },
   {
@@ -63,7 +63,7 @@ export const QUESTIONS = [
     number: "04",
     title: "What's your #1 bottleneck?",
     options: [
-      { id: "getting-found", label: "Getting Found (SEO/AEO)", hint: "Show up accurately in Google and AI answers." },
+      { id: "getting-found", label: "Getting Found (SEO/AEO/AX)", hint: "Show up accurately in AI answers, and be usable by AI agents." },
       { id: "consistent-content", label: "Consistent Content", hint: "One 20-minute weekly habit, five pieces out." },
       { id: "product-launches", label: "Product Launches", hint: "Announcements that read like a story, not a changelog." },
     ],
