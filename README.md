@@ -18,6 +18,15 @@ bun run build      # static output in dist/
 
 To add a template, drop the file in the right `/content/<module>/` folder (add a `FILE_RULES` entry if only some users should get it), then update the expected lists in `tests/manifest.test.ts`. The tests pin the exact manifest for all 54 answer combinations and fail if any shipped file names a file that isn't in that user's zip.
 
+## Open this in any coding agent
+
+This repo works the same in Google Antigravity, Gemini CLI, Claude Code or any agent that reads
+`AGENTS.md`. Nothing here needs a Claude account, and the site makes no AI calls.
+
+- **Instructions:** [AGENTS.md](AGENTS.md) holds everything an agent needs. `CLAUDE.md` is a
+  one-line pointer to it.
+- **Test command:** `bun install && bun run test`. GitHub Actions run the same on every push.
+
 ## Deploy (Cloudflare)
 - `bun run deploy` builds and uploads `dist/` as a static-assets-only Worker (Cloudflare Pages now runs on Workers). Config: `wrangler.jsonc`.
 - Live at https://kit.traviszane.com (custom domain set in `wrangler.jsonc`) and https://marketing-os-kit.traviszane.workers.dev.
