@@ -15,12 +15,13 @@ Needs [Bun](https://bun.sh).
 
 ```bash
 bun install
-bun run test       # the one test command: manifest + START_HERE unit tests (vitest)
+bun run test       # the one test command: manifest, START_HERE and security tests (vitest)
 bun run dev        # http://localhost:4321
 bun run build      # static output in dist/
 ```
 
-`bun run deploy` builds and uploads to Cloudflare. Only run it when the owner asks.
+`bun run deploy` builds, runs the security gate (`scripts/verify-dist.ts`) and uploads to
+Cloudflare. Only run it when the owner asks.
 
 ## Folder map
 
@@ -34,8 +35,11 @@ bun run build      # static output in dist/
 | `src/lib/config.ts` | The 4 questions and their answers. |
 | `src/pages/index.astro`, `src/scripts/app.ts`, `src/styles/` | The page. |
 | `tests/manifest.test.ts` | Pins the exact manifest for all answer combinations. |
-| `public/_headers` | Strict CSP and caching rules. |
-| `wrangler.jsonc` | Cloudflare static-assets Worker config. |
+| `tests/security.test.ts` | Pins headers, the edge Worker's behavior, the deploy gate, pinned Action SHAs and the kit scripts' input handling. |
+| `public/_headers` | Security headers (HSTS, strict CSP with Trusted Types, COOP/COEP/CORP, `no-transform`) and caching. |
+| `scripts/verify-dist.ts` | Post-build security gate: fails on inline code, external loads, insecure links or weakened headers. |
+| `worker/index.ts` | Tiny edge guard in front of the static files: HTTP → HTTPS, TLS 1.2+, GET/HEAD only. |
+| `wrangler.jsonc` | Cloudflare Worker config: custom domain only, no `workers.dev` or preview URLs. |
 
 ## Rules
 
@@ -45,10 +49,17 @@ bun run build      # static output in dist/
    `tests/manifest.test.ts`. The tests fail if a shipped file names a file that isn't in that
    user's zip.
 3. Keep it static and client-side. No backend, tracking, email gate or runtime AI calls.
-4. Don't add an `immutable` cache rule for `/_astro/*` in `public/_headers`: it would also cache
+   `worker/index.ts` is the one exception and stays a transport guard only: no app logic, no data,
+   no storage, no third-party calls.
+4. Don't weaken `public/_headers`. No `'unsafe-inline'`, `'unsafe-eval'`, `data:` or third-party
+   origins in the CSP, and no inline scripts, `style=` attributes or `innerHTML` in the page.
+   `tests/security.test.ts` and `scripts/verify-dist.ts` enforce this.
+5. Pin every GitHub Action to a full commit SHA with the tag in a comment.
+6. Don't add an `immutable` cache rule for `/_astro/*` in `public/_headers`: it would also cache
    404s from the seconds before new assets propagate.
-5. Secrets never go in the repo. Cloudflare credentials stay in the owner's local wrangler login.
+7. Secrets never go in the repo. Cloudflare credentials stay in the owner's local wrangler login.
 
 ## GitHub Actions
 
-- `test.yml`: `bun install` and `bun run test` on every push and pull request.
+- `test.yml`: `bun install`, `bun run test`, `bun run build` and `bun run verify:dist` on every push
+  and pull request, with a read-only token.

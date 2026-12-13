@@ -120,6 +120,19 @@ describe("deploy config (wrangler.jsonc)", () => {
   });
 });
 
+describe("this repo's CI", () => {
+  const wf = read(".github/workflows/test.yml");
+
+  it("uses a read-only token and SHA-pinned actions", () => {
+    expect(wf).toMatch(/permissions:\s*\n\s*contents: read/);
+    const uses = [...wf.matchAll(/uses:\s*(\S+)/g)].map((m) => m[1]);
+    expect(uses.length).toBeGreaterThan(0);
+    for (const u of uses) expect(u, u).toMatch(/@[0-9a-f]{40}$/);
+  });
+
+  it("runs the deploy security gate", () => expect(wf).toMatch(/verify:dist/));
+});
+
 describe("downloadable kit", () => {
   it("GitHub Actions are pinned to full commit SHAs", () => {
     const wf = read("content/builder-kit/.github/workflows/weekly-digest.yml");
