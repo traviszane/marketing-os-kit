@@ -16,15 +16,18 @@ import os
 import re
 import sys
 import urllib.request
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # used only for the Element type; parsing goes through defusedxml
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+from urllib.parse import urlparse
 
 import yaml
+from defusedxml.ElementTree import fromstring as safe_fromstring  # blocks XML bombs / entity tricks in hostile feeds
 
 HERE = Path(__file__).resolve().parent
 ATOM = "{http://www.w3.org/2005/Atom}"
+MAX_FEED_BYTES = 5_000_000  # a real feed is far smaller; anything bigger is skipped
 
 
 def load_dotenv(path: Path = Path(".env")) -> None:
@@ -78,15 +81,21 @@ def text_of(el: ET.Element | None, *paths: str) -> str | None:
     return None
 
 
+def safe_link(url: str | None) -> str:
+    """Keep only http(s) links. Feeds are third-party input; drop javascript:, data:, file:, etc."""
+    url = (url or "").strip()
+    return url if urlparse(url).scheme in ("http", "https") else ""
+
+
 def parse_feed(xml_bytes: bytes, source: str) -> list[dict]:
-    root = ET.fromstring(xml_bytes)
+    root = safe_fromstring(xml_bytes)
     items: list[dict] = []
     # RSS 2.0
     for it in root.iter("item"):
         items.append({
             "source": source,
             "title": strip_html(text_of(it, "title")),
-            "url": (text_of(it, "link") or "").strip(),
+            "url": safe_link(text_of(it, "link")),
             "summary": strip_html(text_of(it, "description"))[:600],
             "published": parse_date(text_of(it, "pubDate")),
         })
@@ -99,7 +108,7 @@ def parse_feed(xml_bytes: bytes, source: str) -> list[dict]:
         items.append({
             "source": source,
             "title": strip_html(text_of(entry, f"{ATOM}title")),
-            "url": (link.get("href") if link is not None else "") or "",
+            "url": safe_link(link.get("href") if link is not None else ""),
             "summary": strip_html(text_of(entry, f"{ATOM}summary", f"{ATOM}content"))[:600],
             "published": parse_date(text_of(entry, f"{ATOM}updated", f"{ATOM}published")),
         })
@@ -107,9 +116,14 @@ def parse_feed(xml_bytes: bytes, source: str) -> list[dict]:
 
 
 def fetch(url: str, user_agent: str) -> bytes:
+    if urlparse(url).scheme not in ("http", "https"):
+        raise ValueError(f"only http(s) feed URLs are allowed: {url!r}")
     req = urllib.request.Request(url, headers={"User-Agent": user_agent})
     with urllib.request.urlopen(req, timeout=20) as resp:
-        return resp.read()
+        body = resp.read(MAX_FEED_BYTES + 1)
+    if len(body) > MAX_FEED_BYTES:
+        raise ValueError(f"feed larger than {MAX_FEED_BYTES:,} bytes; skipped")
+    return body
 
 
 def item_key(item: dict) -> str:

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -42,6 +43,18 @@ def is_excluded(item: dict, exclude: list[str]) -> bool:
     return any(x.lower() in text for x in exclude)
 
 
+def md_text(text: str) -> str:
+    """Feed text is third-party input. Escape Markdown/HTML so it renders as plain text
+    in the review PR and can't smuggle in links, images, or mentions."""
+    text = re.sub(r"\s+", " ", text or "").strip()
+    text = re.sub(r"([\\`*_{}\[\]()<>#!|~])", r"\\\1", text)
+    return text.replace("@", "@\u200b")  # no accidental GitHub @mentions
+
+
+def md_link(url: str) -> str:
+    return f"<{url}>" if url.startswith(("http://", "https://")) and not re.search(r"[\s<>]", url) else "[no link]"
+
+
 def render(items: list[dict], title: str, today: str) -> str:
     lines = [
         f"# {title} — {today} (DRAFT)",
@@ -54,13 +67,13 @@ def render(items: list[dict], title: str, today: str) -> str:
         lines.append("_No items cleared the minimum score this week. Consider widening your feeds or keywords._")
     for n, item in enumerate(items, 1):
         lines += [
-            f"## {n}. {item['title']}",
-            f"- **Source:** {item['source']}" + (f" · {item['published'][:10]}" if item.get("published") else ""),
-            f"- **Link:** {item['url'] or '[no link]'}",
+            f"## {n}. {md_text(item['title'])}",
+            f"- **Source:** {md_text(item['source'])}" + (f" · {item['published'][:10]}" if item.get("published") else ""),
+            f"- **Link:** {md_link(item.get('url', ''))}",
             f"- **Score:** {item['score']} — " + "; ".join(item["hits"]),
         ]
         if item.get("summary"):
-            lines.append(f"- **Summary (from feed):** {item['summary'][:280]}")
+            lines.append(f"- **Summary (from feed):** {md_text(item['summary'][:280])}")
         lines += ["- **Use it?** [ ] Content idea  [ ] Customer insight  [ ] Ignore", ""]
     return "\n".join(lines) + "\n"
 

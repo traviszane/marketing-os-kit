@@ -12,6 +12,7 @@ on:
     - cron: "0 13 * * 1" # Mondays 13:00 UTC
   workflow_dispatch: {}
 
+# Least privilege: the workflow can only push its own branch and open a PR.
 permissions:
   contents: write
   pull-requests: write
@@ -30,9 +31,10 @@ jobs:
       RADAR_MIN_SCORE: "2"
       RADAR_USER_AGENT: marketing-os-trend-radar/1.0
     steps:
-      - uses: actions/checkout@v4
+      # Actions are pinned to exact commits (tag in the comment) so a moved tag can't change what runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
@@ -57,7 +59,7 @@ jobs:
         run: python 02-get-found/ax-site-audit.py --out "digests/$(date -u +%F)-ax-audit.md"
 
       - name: Open review PR
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           branch: digest/weekly
           delete-branch: true

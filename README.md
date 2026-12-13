@@ -28,6 +28,12 @@ This repo works the same in Google Antigravity, Gemini CLI, Claude Code or any a
 - **Test command:** `bun install && bun run test`. GitHub Actions run the same on every push.
 
 ## Deploy (Cloudflare)
-- `bun run deploy` builds and uploads `dist/` as a static-assets-only Worker (Cloudflare Pages now runs on Workers). Config: `wrangler.jsonc`.
-- Live at https://kit.traviszane.com (custom domain set in `wrangler.jsonc`) and https://marketing-os-kit.traviszane.workers.dev.
-- `public/_headers` sets a strict CSP. Assets use Cloudflare's default revalidation; don't add an `immutable` rule for `/_astro/*`, because it would also cache 404s from the few seconds before new assets propagate.
+- `bun run deploy` builds, runs the security gate (`scripts/verify-dist.ts`), then deploys. Config: `wrangler.jsonc`.
+- Live only at https://kit.traviszane.com (no `workers.dev` copy, no preview URLs).
+- `worker/index.ts` is a tiny edge guard in front of the static files: HTTP → HTTPS, TLS 1.2+ only, GET/HEAD only. The kit is still assembled entirely in the visitor's browser.
+- Local preview with the real Worker and headers: `bunx wrangler dev --local --var ALLOW_HTTP:1` (that variable is dev-only; tests fail if it appears in `wrangler.jsonc`).
+
+## Security
+- `public/_headers`: HSTS, a strict CSP (`default-src 'none'`, no inline code, Trusted Types), clickjacking and cross-origin isolation headers, and `no-transform` so edge features can't inject scripts. Don't add an `immutable` cache rule for `/_astro/*`; it would also cache 404s from the seconds before new assets propagate.
+- `tests/security.test.ts` pins all of the above, plus the Worker's behavior, pinned GitHub Action SHAs, and the kit scripts' input handling. `scripts/verify-dist.ts` re-checks the built HTML/CSS on every deploy.
+- The downloadable Python scripts treat feeds and websites as hostile input: http(s) only, size caps, `defusedxml`, and Markdown-escaped output.

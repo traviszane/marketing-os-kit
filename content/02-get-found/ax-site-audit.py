@@ -126,6 +126,9 @@ class PageParser(HTMLParser):
 
 
 def fetch(url: str, user_agent: str) -> tuple[int, str]:
+    if urlparse(url).scheme not in ("http", "https"):
+        print(f"warn: skipping non-http(s) URL {url!r}", file=sys.stderr)
+        return 0, ""
     req = urllib.request.Request(url, headers={"User-Agent": user_agent, "Accept": "text/html,*/*"})
     try:
         with urllib.request.urlopen(req, timeout=20) as resp:

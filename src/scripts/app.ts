@@ -30,11 +30,17 @@ export function mount() {
   let previous = new Set<string>();
 
   // Restore last answers for returning visitors (per-browser convenience only).
+  // Stored values are only trusted if they exactly match a known option id.
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    for (const k of KEYS) {
-      const input = form.querySelector<HTMLInputElement>(`input[name="${k}"][value="${saved[k]}"]`);
-      if (input) input.checked = true;
+    const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    if (saved && typeof saved === "object") {
+      for (const q of QUESTIONS) {
+        const value = (saved as Record<string, unknown>)[q.key];
+        if (typeof value !== "string" || !q.options.some((o) => o.id === value)) continue;
+        for (const input of form.querySelectorAll<HTMLInputElement>(`input[name="${q.key}"]`)) {
+          if (input.value === value) input.checked = true;
+        }
+      }
     }
   } catch {}
 

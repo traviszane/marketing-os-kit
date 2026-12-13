@@ -1,12 +1,18 @@
-// Static-assets-only Worker (Cloudflare Pages is now part of Workers).
-// No server code: Cloudflare serves dist/ directly and applies public/_headers.
+// Static site on Cloudflare Workers (Pages now runs on Workers).
+// worker/index.ts is a small edge guard (HTTPS redirect, TLS 1.2+, GET/HEAD only);
+// every page and file is served from dist/ with the headers in public/_headers.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "marketing-os-kit",
-  "compatibility_date": "2026-11-30",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
   },
-  "workers_dev": true,
+  // One public address only: no *.workers.dev copy and no per-version preview URLs.
+  "workers_dev": false,
+  "preview_urls": false,
   "routes": [{ "pattern": "kit.traviszane.com", "custom_domain": true }]
 }

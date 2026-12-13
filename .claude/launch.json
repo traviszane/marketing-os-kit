@@ -4,8 +4,28 @@
     {
       "name": "kit-preview",
       "runtimeExecutable": "bunx",
-      "runtimeArgs": ["--bun", "astro", "preview", "--port", "4321"],
+      "runtimeArgs": [
+        "--bun",
+        "astro",
+        "preview",
+        "--port",
+        "4321"
+      ],
       "port": 4321
+    },
+    {
+      "name": "kit-edge",
+      "runtimeExecutable": "bunx",
+      "runtimeArgs": [
+        "wrangler",
+        "dev",
+        "--port",
+        "8787",
+        "--local",
+        "--var",
+        "ALLOW_HTTP:1"
+      ],
+      "port": 8787
     }
   ]
 }
