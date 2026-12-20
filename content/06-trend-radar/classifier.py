@@ -21,6 +21,17 @@ from pathlib import Path
 from collector import load_config, load_dotenv  # same folder
 
 
+def keyword_pattern(keyword: str) -> re.Pattern[str]:
+    """Whole-word match, so "rag" never hits "storage". Allows a simple plural;
+    a trailing * matches any ending ("quantiz*" hits "quantized")."""
+    kw = keyword.strip().lower()
+    if not kw.strip("*"):
+        return re.compile(r"(?!)")  # an empty keyword matches nothing
+    if kw.endswith("*"):
+        return re.compile(rf"(?<!\w){re.escape(kw.rstrip('*'))}")
+    return re.compile(rf"(?<!\w){re.escape(kw)}s?(?!\w)")
+
+
 def score_item(item: dict, topics: list[dict]) -> tuple[int, list[str]]:
     title = item.get("title", "").lower()
     body = item.get("summary", "").lower()
@@ -28,11 +39,11 @@ def score_item(item: dict, topics: list[dict]) -> tuple[int, list[str]]:
     for topic in topics:
         weight = int(topic.get("weight", 1))
         for kw in topic.get("keywords", []):
-            k = kw.lower()
-            if k in title:
+            pattern = keyword_pattern(kw)
+            if pattern.search(title):
                 score += weight * 2
                 hits.append(f"{topic['name']}: \"{kw}\" (title)")
-            elif k in body:
+            elif pattern.search(body):
                 score += weight
                 hits.append(f"{topic['name']}: \"{kw}\"")
     return score, hits
@@ -40,7 +51,7 @@ def score_item(item: dict, topics: list[dict]) -> tuple[int, list[str]]:
 
 def is_excluded(item: dict, exclude: list[str]) -> bool:
     text = f"{item.get('title', '')} {item.get('summary', '')}".lower()
-    return any(x.lower() in text for x in exclude)
+    return any(keyword_pattern(x).search(text) for x in exclude)
 
 
 def md_text(text: str) -> str:

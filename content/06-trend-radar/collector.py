@@ -16,6 +16,7 @@ import os
 import re
 import sys
 import urllib.request
+import zlib
 import xml.etree.ElementTree as ET  # used only for the Element type; parsing goes through defusedxml
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -110,7 +111,7 @@ def parse_feed(xml_bytes: bytes, source: str) -> list[dict]:
             "title": strip_html(text_of(entry, f"{ATOM}title")),
             "url": safe_link(link.get("href") if link is not None else ""),
             "summary": strip_html(text_of(entry, f"{ATOM}summary", f"{ATOM}content"))[:600],
-            "published": parse_date(text_of(entry, f"{ATOM}updated", f"{ATOM}published")),
+            "published": parse_date(text_of(entry, f"{ATOM}published", f"{ATOM}updated")),
         })
     return items
 
@@ -123,7 +124,18 @@ def fetch(url: str, user_agent: str) -> bytes:
         body = resp.read(MAX_FEED_BYTES + 1)
     if len(body) > MAX_FEED_BYTES:
         raise ValueError(f"feed larger than {MAX_FEED_BYTES:,} bytes; skipped")
-    return body
+    return gunzip(body)
+
+
+def gunzip(body: bytes) -> bytes:
+    """Some hosts send gzip without being asked. The size cap applies after unpacking too,
+    so a tiny file can't expand into gigabytes."""
+    if not body.startswith(b"\x1f\x8b"):
+        return body
+    unpacked = zlib.decompressobj(wbits=31).decompress(body, MAX_FEED_BYTES + 1)
+    if len(unpacked) > MAX_FEED_BYTES:
+        raise ValueError(f"feed larger than {MAX_FEED_BYTES:,} bytes unpacked; skipped")
+    return unpacked
 
 
 def item_key(item: dict) -> str:
@@ -141,7 +153,8 @@ def main() -> int:
 
     seen: dict[str, dict] = {}
     failures = 0
-    for feed in cfg.get("feeds", []):
+    feeds = cfg.get("feeds") or []
+    for feed in feeds:
         name, url = feed.get("name", feed.get("url")), feed.get("url")
         try:
             parsed = parse_feed(fetch(url, user_agent), name)
@@ -160,6 +173,10 @@ def main() -> int:
                 seen[key] = item
                 kept += 1
         print(f"{name}: {kept} new item(s)")
+
+    if failures == len(feeds):
+        # An empty digest would look like a quiet week. Stop loudly instead.
+        sys.exit(f"error: no feed could be read ({failures} of {len(feeds)} failed). Check the URLs in config.yaml.")
 
     items = sorted(
         seen.values(),

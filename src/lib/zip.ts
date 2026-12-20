@@ -1,7 +1,7 @@
 /** Browser-side kit assembly. JSZip is loaded on demand so it never blocks first paint. */
 
 import type { KitAnswers } from "./config";
-import { buildManifest, START_HERE, zipBaseName } from "./manifest";
+import { buildEntries, skillRefs, START_HERE, zipBaseName } from "./manifest";
 import { renderStartHere } from "./start-here";
 
 export interface KitFile {
@@ -11,9 +11,9 @@ export interface KitFile {
 
 /** Pure: resolves every manifest entry to its text. Shared by the zip builder and tests. */
 export function assembleKit(answers: KitAnswers, content: Record<string, string>): KitFile[] {
-  return buildManifest(answers, Object.keys(content)).map((path) => ({
+  return buildEntries(answers, Object.keys(content)).map(({ path, source }) => ({
     path,
-    text: path === START_HERE ? renderStartHere(answers, content) : content[path],
+    text: source === START_HERE ? renderStartHere(answers, content) : skillRefs(content[source], answers),
   }));
 }
 

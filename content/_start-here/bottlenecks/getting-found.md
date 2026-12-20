@@ -2,7 +2,7 @@
 
 Goal: when someone asks Google, ChatGPT, Perplexity, Claude, or Gemini a question you should own, the answer mentions you accurately (**AEO**, Answer Engine Optimization). And when an AI agent visits your site for them, it can find the facts and finish the task (**AX**, Agent Experience). Everything for both lives in `02-get-found/`; skim `02-get-found/README.md` first.
 
-**Day 1 — Find the questions (20 min).** Write down the 5 questions real customers ask before buying. Use their exact words. Add them to `02-get-found/ai-visibility-tracker.csv`.
+**Day 1 — Find the questions (20 min).** Write down the 5 questions real people ask before they choose you, cite you or buy from you. Use their exact words. Add them to `02-get-found/ai-visibility-tracker.csv`.
 
 **Day 2 — Ask the robots (15 min).** Ask ChatGPT, Perplexity, and Google each question. Log who shows up, what's wrong or missing about you, and which page got cited instead.
 
@@ -14,12 +14,24 @@ Goal: when someone asks Google, ChatGPT, Perplexity, Claude, or Gemini a questio
 **Day 5 — Ask for two reviews.** Use `02-get-found/review-request-scripts.md` with two recent happy customers. Reviews that name the specific service are how AI engines learn what you're good at.
 {{/if}}
 
-{{#if business:startup}}
+{{#if business:startup|infra}}
 **Day 3 — Make buying agent-ready (40 min).** Work through sections 2–3 of `02-get-found/startup-aeo-ax-playbook.md`: pricing in plain text, stable URLs for pricing/docs/security/changelog, docs readable without login. Add `02-get-found/schema-software-application.json` to your product page.
 
 **Day 4 — Write your comparison page (60 min).** Pick the competitor buyers mention most. Draft "[You] vs [Them]" with `02-get-found/comparison-page-template.md` and `02-get-found/aeo-answer-skill.md`. Fair beats flattering; engines and buyers both discount one-sided pages.
 
 **Day 5 — Publish `llms.txt` and get corroborated (30 min).** Fill in `02-get-found/llms.txt.example` with links to product, pricing, docs, and changelog. Then refresh your review-site and marketplace profiles (section 4 of the playbook).
+{{/if}}
+
+{{#if business:infra}}
+**For technical buyers:** add the cost, quota and lock-in sections from `08-ai-infra/technical-comparison-template.md` to that comparison page, and check every number with `08-ai-infra/benchmark-claim-skill.md` before it goes up. Then run `08-ai-infra/quickstart-review-skill.md` on your getting-started page, because coding assistants read it too.
+{{/if}}
+
+{{#if business:lab}}
+**Day 3 — Give your best paper a home (45 min).** Work through section 1 of `02-get-found/lab-discoverability-checklist.md`: one page with the result, the numbers, the main limit, and links to paper, code and data. Add `02-get-found/schema-research-article.json`.
+
+**Day 4 — Make the claim quotable and accurate (45 min).** Run `08-research-lab/claims-ledger-skill.md` on that page. Put the main limit in the same sentence as the main result, so a quoted snippet can't lose it.
+
+**Day 5 — Publish `llms.txt` (15 min).** Fill in `02-get-found/llms.txt.example` with links to your research index, model cards and lab facts page.
 {{/if}}
 
 {{#if business:creator}}

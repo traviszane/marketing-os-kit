@@ -1,6 +1,6 @@
 ## AEO + AX: the baseline everyone needs
 
-More of your customers now ask an AI before they ask Google, and some send an AI agent to do the comparing and booking for them. Two terms you'll see in this kit:
+More people now ask an AI before they ask Google, and some send an AI agent to do the comparing for them. Two terms you'll see in this kit:
 
 - **AEO (Answer Engine Optimization):** being the accurate, cited answer when someone asks ChatGPT, Perplexity, Claude, Gemini, or Google AI Overviews about your category.
 - **AX (Agent Experience):** making your site easy for AI agents to read and act on: facts in plain text, structured data, labeled forms, and a direct link for your main action.
@@ -13,10 +13,16 @@ Everything for both lives in `02-get-found/`. Start with `02-get-found/README.md
 3. Ask ChatGPT and Perplexity "best [your service] in [your area]" once a month and log it in `02-get-found/ai-visibility-tracker.csv`.
 {{/if}}
 
-{{#if business:startup}}
+{{#if business:startup|infra}}
 1. Put pricing, docs, and security facts on public pages in plain text (`02-get-found/startup-aeo-ax-playbook.md`, sections 2–3).
 2. Publish one fair comparison page for your most-mentioned competitor (`02-get-found/comparison-page-template.md`).
 3. Ask the engines "best [category] for [use case]" monthly and log it in `02-get-found/ai-visibility-tracker.csv`. Update `llms.txt` with every launch.
+{{/if}}
+
+{{#if business:lab}}
+1. Give every paper its own page, with the main result and main limitation as plain text (`02-get-found/lab-discoverability-checklist.md`).
+2. Add `02-get-found/schema-research-article.json` to each paper page.
+3. Ask the engines "what did [your paper] find, and what are its limits?" monthly and log it in `02-get-found/ai-visibility-tracker.csv`. Look for overstated answers, not only missing ones.
 {{/if}}
 
 {{#if business:creator}}

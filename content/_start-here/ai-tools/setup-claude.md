@@ -1,6 +1,6 @@
 ## Set up Claude (about 10 minutes)
 
-You'll do two things: give Claude permanent context about your business, and turn the kit's `*-skill.md` files into reusable skills.
+You'll do two things: give Claude permanent context about your business, and install the kit's skills so Claude uses them when they fit.
 
 ### 1. Create a Claude Project for your marketing
 1. In Claude, open **Projects → Create project**. Name it something like "Marketing OS."
@@ -10,17 +10,19 @@ You'll do two things: give Claude permanent context about your business, and tur
 
 Every chat inside that project now starts with your positioning, voice, and rules.
 
-### 2. Turn skill files into Claude Skills (optional, recommended)
-Each `*-skill.md` file in this kit is written to work as a Claude Skill. To convert one:
-1. Make a folder named after the skill (e.g. `repurpose-skill/`).
-2. Copy the file into it and rename it `SKILL.md`.
-3. Add this frontmatter to the very top:
-   ```yaml
-   ---
-   name: repurpose-skill
-   description: Turn one core asset into five channel-native pieces. Use when I paste a transcript, post, or memo and ask for repurposed content.
-   ---
-   ```
-4. Zip the folder and upload it under Claude's **Settings → Capabilities → Skills**. (Menu names shift occasionally; search the help center for "upload a skill" if it moved.)
+### 2. Install the skills (recommended)
+Every folder in this kit that ends in `-skill` is a finished Claude Skill: a `SKILL.md` with its name and description already filled in. Nothing to rename.
 
-Claude will pick the skill up automatically when your request matches its description.
+{{#if setup:builder}}
+**In Claude Code:** from the kit's root folder, copy them to where Claude Code looks for project skills:
+
+```bash
+mkdir -p .claude/skills && cp -R 0*/*-skill .claude/skills/
+```
+
+Start a new session in the folder and ask for what you need. If you edit a skill later, run the command again.
+
+{{/if}}
+**In the Claude app:** zip one `-skill` folder at a time and upload it in Claude's skills settings. (Menu names shift; search the help center for "upload a skill" if you can't find it.)
+
+Claude picks a skill up automatically when your request matches its description. You can also name it: *"Use repurpose-skill on this transcript."*

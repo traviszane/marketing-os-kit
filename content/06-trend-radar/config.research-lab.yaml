@@ -1,0 +1,46 @@
+# Trend Radar config: AI research
+# Copy to config.yaml (same folder) and edit. Keep the list short: 5–15 feeds you actually trust.
+
+feeds:
+  # These work as they are. arXiv feeds list one day of new papers and are empty on weekends,
+  # so a weekly run only sees that day. Run the radar daily if arXiv is your main source.
+  - name: arXiv cs.CL
+    url: https://rss.arxiv.org/rss/cs.CL
+  - name: arXiv cs.LG
+    url: https://rss.arxiv.org/rss/cs.LG
+  - name: Google Research blog
+    url: https://research.google/blog/rss/
+  - name: Google DeepMind blog
+    url: https://deepmind.google/blog/rss.xml
+  - name: BAIR blog
+    url: https://bair.berkeley.edu/blog/feed.xml
+  - name: Alignment Forum
+    url: https://www.alignmentforum.org/feed.xml
+  - name: Import AI
+    url: https://importai.substack.com/feed
+
+topics:
+  # Each topic gets a score boost when its keywords appear in an item's title or summary.
+  # Replace these with the questions your lab works on.
+  # Keywords match whole words. End one with * to match any ending (interpretab* finds interpretability).
+  # weight: how much one keyword hit is worth. Title hits count double.
+  - name: Evaluation
+    weight: 2
+    keywords: ["benchmark*", "evaluation", "contamination", "replicat*", "reproduc*", "human evaluation"]
+  - name: Reliability
+    weight: 2
+    keywords: ["hallucinat*", "factuality", "calibrat*", "robustness", "failure mode"]
+  - name: Safety and oversight
+    weight: 2
+    keywords: ["alignment", "interpretab*", "red team*", "jailbreak*", "misuse", "oversight", "reward hacking"]
+  - name: Releases
+    weight: 1
+    keywords: ["open weights", "model card", "dataset", "technical report"]
+
+exclude:
+  # Items containing any of these (case-insensitive, whole words) are dropped before scoring.
+  keywords: ["sponsored", "job opening"]
+
+digest:
+  title: Weekly Research Digest
+  max_items: 15

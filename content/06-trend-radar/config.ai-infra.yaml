@@ -1,0 +1,47 @@
+# Trend Radar config: AI infrastructure
+# Copy to config.yaml (same folder) and edit. Keep the list short: 5–15 feeds you actually trust.
+
+feeds:
+  # These work as they are. Add your competitors' changelogs: any GitHub repo has one at /releases.atom
+  - name: vLLM releases
+    url: https://github.com/vllm-project/vllm/releases.atom
+  - name: SGLang releases
+    url: https://github.com/sgl-project/sglang/releases.atom
+  - name: PyTorch blog
+    url: https://pytorch.org/blog/feed.xml
+  - name: NVIDIA technical blog
+    url: https://developer.nvidia.com/blog/feed/
+  - name: Hugging Face blog
+    url: https://huggingface.co/blog/feed.xml
+  - name: Hacker News, "inference"
+    url: https://hnrss.org/newest?q=inference
+
+topics:
+  # Each topic gets a score boost when its keywords appear in an item's title or summary.
+  # Keywords match whole words. End one with * to match any ending (quantiz* finds quantized).
+  # weight: how much one keyword hit is worth. Title hits count double.
+  - name: Performance
+    weight: 2
+    keywords: ["latency", "throughput", "time to first token", "ttft", "benchmark*", "speculative decoding", "prefix cach*", "kv cache", "quantiz*"]
+  - name: Cost and capacity
+    weight: 2
+    keywords: ["gpu cost", "cost per token", "price per token", "pricing", "utilization", "gpu shortage", "spot instance"]
+  - name: Agents and tooling
+    weight: 1
+    keywords: ["coding agent", "ai agent", "tool calling", "mcp", "structured output", "observability", "rag"]
+  - name: Switching signals
+    weight: 2
+    keywords: ["migrat*", "switched from", "alternative to", "deprecat*", "breaking change", "outage", "self-host*"]
+
+  - name: Inference in general
+    # Low weight on purpose: one of the feeds searches for this word, so it should never outrank the topics above.
+    weight: 1
+    keywords: ["inference", "model serving"]
+
+exclude:
+  # Items containing any of these (case-insensitive, whole words) are dropped before scoring.
+  keywords: ["sponsored", "giveaway", "webinar replay"]
+
+digest:
+  title: Weekly AI Infra Digest
+  max_items: 15

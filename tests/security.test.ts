@@ -69,6 +69,17 @@ describe("page code", () => {
   });
 });
 
+describe("the site follows its own AEO + AX advice", () => {
+  it("has robots.txt, a sitemap, llms.txt and structured data", () => {
+    expect(read("public/robots.txt")).toContain("Sitemap: https://kit.traviszane.com/sitemap.xml");
+    expect(read("public/sitemap.xml")).toContain("<loc>https://kit.traviszane.com/</loc>");
+    expect(read("public/llms.txt")).toMatch(/^# /);
+    const page = read("src/pages/index.astro");
+    expect(page).toMatch(/type="application\/ld\+json"/);
+    expect(page).toMatch(/\}\)\.replace\(\/<\/g, "\\\\u003c"\)/);
+  });
+});
+
 describe("edge worker (worker/index.ts)", () => {
   const assets = { fetch: async () => new Response("asset", { status: 200 }) };
   const req = (url: string, init: RequestInit = {}, tlsVersion = "TLSv1.3") => {

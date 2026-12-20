@@ -34,6 +34,8 @@ Cloudflare. Only run it when the owner asks.
 | `src/lib/zip.ts` | Zips the embedded content in the browser with lazy-loaded JSZip. |
 | `src/lib/config.ts` | The 4 questions and their answers. |
 | `src/pages/index.astro`, `src/scripts/app.ts`, `src/styles/` | The page. |
+| `content/08-ai-infra/`, `content/08-research-lab/` | The two AI kits, each with a fictional worked example in `example/`. |
+| `evals/` | Skill evaluations: requests in `cases/`, checks in `cases.ts`, saved outputs, and `RESULTS.md`. `bun run evals` rescores them. |
 | `tests/manifest.test.ts` | Pins the exact manifest for all answer combinations. |
 | `tests/security.test.ts` | Pins headers, the edge Worker's behavior, the deploy gate, pinned Action SHAs and the kit scripts' input handling. |
 | `public/_headers` | Security headers (HSTS, strict CSP with Trusted Types, COOP/COEP/CORP, `no-transform`) and caching. |
@@ -48,6 +50,9 @@ Cloudflare. Only run it when the owner asks.
    entry if only some users should get it, then update the expected lists in
    `tests/manifest.test.ts`. The tests fail if a shipped file names a file that isn't in that
    user's zip.
+   Skills are named `<name>-skill.md` and need `name` and `description` frontmatter, an `## Output`
+   section and the standard review line. Refer to them by that file name; Claude kits rewrite it.
+   Examples must be labeled fictional, with arithmetic that checks out.
 3. Keep it static and client-side. No backend, tracking, email gate or runtime AI calls.
    `worker/index.ts` is the one exception and stays a transport guard only: no app logic, no data,
    no storage, no third-party calls.
@@ -63,3 +68,9 @@ Cloudflare. Only run it when the owner asks.
 
 - `test.yml`: `bun install`, `bun run test`, `bun run build` and `bun run verify:dist` on every push
   and pull request, with a read-only token.
+
+## Status (2026-12-20)
+
+Branch `ai-kits` adds the AI Infra and Research Lab kits, rewrites the core skills, and fixes the
+trend radar, the site's own AEO gaps and a mobile overflow. Not pushed or deployed: both need the
+owner's OK.

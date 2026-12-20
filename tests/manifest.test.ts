@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { QUESTIONS, type KitAnswers } from "../src/lib/config";
+import { COMBINATIONS, QUESTIONS, type KitAnswers } from "../src/lib/config";
 import { loadContent } from "../src/lib/content-index";
 import { buildManifest, comparePaths, FILE_RULES, zipFileName } from "../src/lib/manifest";
 import { applyConditionals, renderStartHere } from "../src/lib/start-here";
@@ -38,6 +38,10 @@ const GET_FOUND_CREATOR = [
   "02-get-found/creator-entity-checklist.md",
   "02-get-found/schema-person.json",
 ];
+const GET_FOUND_LAB = [
+  "02-get-found/lab-discoverability-checklist.md",
+  "02-get-found/schema-research-article.json",
+];
 const GET_FOUND_BUILDER = ["02-get-found/ax-site-audit.py"];
 const CONTENT_ENGINE = [
   "03-content-engine/content-calendar.csv",
@@ -60,6 +64,32 @@ const TREND_RADAR = [
   "06-trend-radar/requirements.txt",
 ];
 const GUARDRAILS = ["07-guardrails/ai-use-policy.md", "07-guardrails/approval-checklist.md"];
+const AI_INFRA = [
+  "08-ai-infra/README.md",
+  "08-ai-infra/benchmark-card-template.md",
+  "08-ai-infra/benchmark-claim-skill.md",
+  "08-ai-infra/example/1-raw-notes.md",
+  "08-ai-infra/example/2-claims-check.md",
+  "08-ai-infra/example/3-launch-post.md",
+  "08-ai-infra/example/4-decisions.md",
+  "08-ai-infra/example/README.md",
+  "08-ai-infra/quickstart-review-skill.md",
+  "08-ai-infra/technical-comparison-template.md",
+  "08-ai-infra/technical-launch-skill.md",
+];
+const RESEARCH_LAB = [
+  "08-research-lab/README.md",
+  "08-research-lab/claims-ledger-skill.md",
+  "08-research-lab/eval-reporting-template.md",
+  "08-research-lab/example/1-source.md",
+  "08-research-lab/example/2-claims-ledger.md",
+  "08-research-lab/example/3-public-post.md",
+  "08-research-lab/example/4-decisions.md",
+  "08-research-lab/example/README.md",
+  "08-research-lab/model-release-skill.md",
+  "08-research-lab/paper-explainer-skill.md",
+  "08-research-lab/release-readiness-checklist.md",
+];
 const BUILDER = [
   "builder-kit/.env.example",
   "builder-kit/.github/workflows/weekly-digest.yml",
@@ -71,17 +101,21 @@ function expectedFor(a: KitAnswers): string[] {
     ...BRAND,
     ...GET_FOUND_CORE,
     ...(a.business === "local" ? GET_FOUND_LOCAL : []),
-    ...(a.business === "startup" ? [...GET_FOUND_STARTUP, ...LAUNCH] : []),
+    ...(a.business === "startup" || a.business === "infra" ? [...GET_FOUND_STARTUP, ...LAUNCH] : []),
     ...(a.business === "creator" ? GET_FOUND_CREATOR : []),
+    ...(a.business === "infra" ? AI_INFRA : []),
+    ...(a.business === "lab" ? [...GET_FOUND_LAB, ...RESEARCH_LAB] : []),
     ...(a.setup === "builder" ? [...GET_FOUND_BUILDER, ...TREND_RADAR, ...BUILDER] : []),
     ...CONTENT_ENGINE,
     ...CUSTOMERS,
     ...GUARDRAILS,
   ];
-  return ["START_HERE.md", ...files.sort(comparePaths)];
+  // Claude kits ship each skill as an installable folder.
+  const shipped = a.ai === "claude" ? files.map((f) => f.replace(/-skill\.md$/, "-skill/SKILL.md")) : files;
+  return ["START_HERE.md", ...shipped.sort(comparePaths)];
 }
 
-// Every one of the 3 × 2 × 3 × 3 = 54 answer combinations.
+// Every one of the 5 × 2 × 3 × 3 = 90 answer combinations.
 const ALL: KitAnswers[] = [];
 for (const business of QUESTIONS[0].options.map((o) => o.id))
   for (const setup of QUESTIONS[1].options.map((o) => o.id))
@@ -92,7 +126,10 @@ const name = (a: KitAnswers) => `${a.business}/${a.setup}/${a.ai}/${a.bottleneck
 const combos = ALL.map((a) => ({ name: name(a), answers: a }));
 
 describe("buildManifest", () => {
-  it("covers all 54 combinations", () => expect(ALL).toHaveLength(54));
+  it("covers all 90 combinations", () => {
+    expect(ALL).toHaveLength(90);
+    expect(COMBINATIONS).toBe(90);
+  });
 
   it.each(combos)("$name → exact file list", ({ answers }) => {
     expect(buildManifest(answers, paths)).toEqual(expectedFor(answers));
@@ -119,7 +156,7 @@ describe("buildManifest", () => {
   });
 
   it("literal: startup / builder", () => {
-    expect(buildManifest({ business: "startup", setup: "builder", ai: "claude", bottleneck: "product-launches" }, paths)).toEqual([
+    expect(buildManifest({ business: "startup", setup: "builder", ai: "chatgpt", bottleneck: "product-launches" }, paths)).toEqual([
       "START_HERE.md",
       ...BRAND,
       "02-get-found/README.md",
@@ -152,7 +189,7 @@ describe("buildManifest", () => {
   it("every business type gets the AEO + AX core and exactly one schema template", () => {
     for (const a of ALL) {
       const m = buildManifest(a, paths);
-      for (const f of GET_FOUND_CORE) expect(m, name(a)).toContain(f);
+      for (const f of GET_FOUND_CORE) expect(m, name(a)).toContain(a.ai === "claude" ? f.replace(/-skill\.md$/, "-skill/SKILL.md") : f);
       expect(m.filter((p) => /02-get-found\/schema-.*\.json$/.test(p)), name(a)).toHaveLength(1);
     }
   });
@@ -165,9 +202,9 @@ describe("buildManifest", () => {
     for (const a of ALL) expect(buildManifest(a, paths).some((p) => p.includes("_start-here"))).toBe(false);
   });
 
-  it("does not depend on AI tool or bottleneck", () => {
+  it("does not depend on the bottleneck, or on ChatGPT vs Gemini", () => {
     const base = { business: "local", setup: "builder" } as const;
-    const a = buildManifest({ ...base, ai: "claude", bottleneck: "getting-found" }, paths);
+    const a = buildManifest({ ...base, ai: "chatgpt", bottleneck: "getting-found" }, paths);
     const b = buildManifest({ ...base, ai: "gemini", bottleneck: "product-launches" }, paths);
     expect(a).toEqual(b);
   });
@@ -175,6 +212,50 @@ describe("buildManifest", () => {
   it("is order-independent with respect to input paths", () => {
     const a = ALL[20];
     expect(buildManifest(a, [...paths].reverse())).toEqual(buildManifest(a, paths));
+  });
+});
+
+describe("radar presets", () => {
+  it.each([
+    ["local", "HubSpot"],
+    ["infra", "vLLM"],
+    ["lab", "arXiv"],
+  ] as const)("%s kits get one config.example.yaml with the right feeds", (business, marker) => {
+    const kit = assembleKit({ business, setup: "builder", ai: "gemini", bottleneck: "getting-found" }, content);
+    const configs = kit.filter((f) => f.path.startsWith("06-trend-radar/config"));
+    expect(configs.map((f) => f.path)).toEqual(["06-trend-radar/config.example.yaml"]);
+    expect(configs[0].text).toContain(marker);
+    expect(configs[0].text).not.toContain("example.com");
+  });
+});
+
+describe("skills", () => {
+  const skills = paths.filter((p) => p.endsWith("-skill.md"));
+
+  it.each(skills)("%s has valid frontmatter, an example path and the review line", (p) => {
+    const text = content[p];
+    const fm = text.match(/^---\nname: (.+)\ndescription: (.+)\n---\n/);
+    expect(fm, "frontmatter").not.toBeNull();
+    expect(fm![1]).toBe(p.split("/").pop()!.replace(/\.md$/, ""));
+    expect(fm![1]).toMatch(/^[a-z0-9-]{1,64}$/);
+    expect(fm![2].length).toBeLessThanOrEqual(1024);
+    expect(fm![2], "a colon-space would break the YAML").not.toContain(": ");
+    expect(text).toContain("## Output");
+    // The site says every skill ends this way.
+    expect(text).toContain("End with: `Draft ready for review—not published.`");
+  });
+
+  it.each(combos)("$name → Claude gets SKILL.md folders, others get named files", ({ answers }) => {
+    const kit = assembleKit(answers, content);
+    const all = kit.map((f) => f.path).join("\n");
+    if (answers.ai === "claude") {
+      expect(all).not.toMatch(/-skill\.md$/m);
+      expect(all).toMatch(/voice-skill\/SKILL\.md$/m);
+      for (const f of kit) expect(f.text, f.path).not.toMatch(/[\w-]+-skill\.md\b/);
+    } else {
+      expect(all).not.toContain("SKILL.md");
+    }
+    expect(new Set(kit.map((f) => f.path)).size).toBe(kit.length);
   });
 });
 
@@ -204,6 +285,19 @@ describe("START_HERE.md", () => {
     expect(md("startup")).toContain("comparison-page-template.md");
     expect(md("creator")).toContain("creator-entity-checklist.md");
     expect(md("creator")).not.toContain("comparison-page-template.md");
+    expect(md("infra")).toContain("technical-comparison-template.md");
+    expect(md("lab")).toContain("lab-discoverability-checklist.md");
+  });
+
+  it.each(combos)("$name → has a full five-day plan for exactly one audience", ({ answers }) => {
+    const md = renderStartHere(answers, content);
+    for (const day of ["**Day 1 ", "**Day 2 ", "**Day 3 ", "**Day 4 ", "**Day 5 "]) expect(md.split(day).length - 1, day).toBe(1);
+  });
+
+  it("applyConditionals accepts a list of answers", () => {
+    const tpl = "{{#if business:startup|infra}}\nyes\n{{/if}}\n{{#if !business:startup|infra}}\nno\n{{/if}}\n";
+    expect(applyConditionals(tpl, new Set(), { business: "infra" })).toBe("yes\n");
+    expect(applyConditionals(tpl, new Set(), { business: "lab" })).toBe("no\n");
   });
 
   it("applyConditionals honors folder, negated, and answer blocks", () => {
@@ -219,6 +313,8 @@ describe("every shipped file only points to files that ship", () => {
   const PATH_REF = /`(?:\.\.\/)?((?:0\d-[\w-]+|builder-kit)\/[\w./-]+\.\w+)`/g;
   const BARE_REF = /`([\w-][\w.-]*\.(?:md|csv|json|py|yaml|yml|txt|example))`/g;
 
+  const SKILL_REF = /`(?:0\d-[\w-]+\/)?([\w-]+-skill\/SKILL\.md)`/g;
+
   it.each(combos)("$name", ({ answers }) => {
     const kit = assembleKit(answers, content);
     const shipped = new Set(kit.map((f) => f.path));
@@ -228,6 +324,9 @@ describe("every shipped file only points to files that ship", () => {
       for (const [, ref] of f.text.matchAll(PATH_REF)) if (!shipped.has(ref) && !EXTERNAL.has(ref)) broken.push(`${f.path} → ${ref}`);
       for (const [, ref] of f.text.matchAll(BARE_REF)) if (!basenames.has(ref) && !EXTERNAL.has(ref)) broken.push(`${f.path} → ${ref}`);
     }
+    for (const f of kit)
+      for (const [, ref] of f.text.matchAll(SKILL_REF))
+        if (![...shipped].some((p) => p.endsWith(`/${ref}`))) broken.push(`${f.path} → ${ref}`);
     expect(broken).toEqual([]);
   });
 });
@@ -260,6 +359,31 @@ describe("kit file integrity", () => {
       execFileSync("python3", ["-c", "import ast,sys; ast.parse(sys.stdin.read())"], { input: content[p] });
     }
   });
+});
+
+describe("trend radar scoring", () => {
+  // Runs the real classifier. Its third-party imports are stubbed, because scoring doesn't use them.
+  const score = (title: string, keyword: string): number => {
+    const code = `
+import sys, types, json
+yaml = types.ModuleType("yaml"); sys.modules["yaml"] = yaml
+d = types.ModuleType("defusedxml"); e = types.ModuleType("defusedxml.ElementTree"); e.fromstring = None
+sys.modules["defusedxml"] = d; sys.modules["defusedxml.ElementTree"] = e
+sys.dont_write_bytecode = True
+sys.path.insert(0, "content/06-trend-radar")
+from classifier import score_item
+title, kw = json.loads(sys.stdin.read())
+print(score_item({"title": title}, [{"name": "t", "weight": 1, "keywords": [kw]}])[0])`;
+    return Number(execFileSync("python3", ["-c", code], { input: JSON.stringify([title, keyword]) }).toString());
+  };
+  it.each([
+    ["Cloud storage prices drop", "rag", 0],
+    ["Palaeontology news", "aeo", 0],
+    ["RAG pipelines in production", "rag", 2],
+    ["New agents for support", "agent", 2],
+    ["Quantized models on laptops", "quantiz*", 2],
+    ["Anything at all", "*", 0],
+  ])("%s / %s → %i", (title, kw, want) => expect(score(title, kw)).toBe(want));
 });
 
 describe("toTreeLines", () => {

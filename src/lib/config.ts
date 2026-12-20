@@ -3,7 +3,7 @@
  * manifest rules, zip file name, and START_HERE partial lookup.
  */
 
-export type BusinessType = "local" | "startup" | "creator";
+export type BusinessType = "local" | "startup" | "creator" | "infra" | "lab";
 export type SetupType = "nocode" | "builder";
 export type AiTool = "claude" | "chatgpt" | "gemini";
 export type Bottleneck = "getting-found" | "consistent-content" | "product-launches";
@@ -37,6 +37,8 @@ export const QUESTIONS = [
       { id: "local", label: "Local / Service Business", hint: "Adds Google Business Profile + agent-ready listings, review scripts, LocalBusiness schema." },
       { id: "startup", label: "Startup / Tech", hint: "Adds the launch kit, comparison pages, and agent-ready docs + pricing playbook." },
       { id: "creator", label: "Solo Creator", hint: "Adds an entity + citation checklist and Person schema so AI tools cite you." },
+      { id: "infra", label: "AI Infra / Dev Tools", hint: "Adds benchmark claim checks, technical launches, quickstart review, and a worked example." },
+      { id: "lab", label: "AI Research Lab", hint: "Adds a claims ledger, paper explainers, model releases, and a worked example." },
     ],
   },
   {
@@ -53,7 +55,7 @@ export const QUESTIONS = [
     number: "03",
     title: "Which AI tool do you use most?",
     options: [
-      { id: "claude", label: "Claude", hint: "Setup via Claude Project + SKILL.md files." },
+      { id: "claude", label: "Claude", hint: "Claude Project + ready-to-install SKILL.md folders." },
       { id: "chatgpt", label: "ChatGPT", hint: "Setup via a Custom GPT." },
       { id: "gemini", label: "Gemini", hint: "Setup via a Gemini Gem." },
     ],
@@ -74,6 +76,9 @@ export const QUESTIONS = [
   Question<"ai">,
   Question<"bottleneck">,
 ];
+
+/** How many different kits the four questions can produce. */
+export const COMBINATIONS = QUESTIONS.reduce((n, q) => n * q.options.length, 1);
 
 export function labelFor<K extends keyof KitAnswers>(key: K, id: KitAnswers[K]): string {
   const q = QUESTIONS.find((q) => q.key === key)!;

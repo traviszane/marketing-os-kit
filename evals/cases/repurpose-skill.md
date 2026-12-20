@@ -1,0 +1,3 @@
+Repurpose this FAQ into: an FAQ answer, a LinkedIn post, a carousel outline, a newsletter note and a short direct message.
+
+"How long does a sourdough starter last in the fridge? Ours keep for about 2 weeks between feedings if they're at 4°C and were fed within 12 hours before going in. Past that it's often still alive, but it needs 2 or 3 feedings to get its strength back. Gray liquid on top is normal; pour it off or stir it in. Pink or orange streaks mean throw it out, no exceptions. We learned that the hard way in 2021 when we tried to rescue a pink one and lost a whole Saturday's bread. If you bake less than once a month, dry some on baking paper instead and keep the flakes in a jar."

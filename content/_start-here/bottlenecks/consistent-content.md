@@ -2,7 +2,7 @@
 
 Goal: one 20-minute weekly habit that produces five pieces of content, all of which you approve before they go anywhere.
 
-**Day 1 — Record one voice note (5 min).** Answer the question customers ask you most. Talk like you would to a customer. Transcribe it (your phone or AI tool can do this).
+**Day 1 — Record one voice note (5 min).** Answer the question people ask you most. Talk like you would to one of them. Transcribe it (your phone or AI tool can do this).
 
 **Day 2 — Repurpose it (15 min).** Paste the transcript into your AI tool with `03-content-engine/repurpose-skill.md`. You'll get an FAQ answer, a story post, a carousel outline, a newsletter note, and a follow-up message.
 
@@ -13,6 +13,14 @@ Goal: one 20-minute weekly habit that produces five pieces of content, all of wh
 **Day 4 — Schedule it.** Log all five in `03-content-engine/content-calendar.csv` with a publish date. Spread them over two weeks; you now have a buffer.
 
 **Day 5 — Send the newsletter note.** Use `05-customers/newsletter-proof-template.md`. Short and real beats long and polished.
+
+{{#if business:infra}}
+**Where your best raw material is:** support threads, postmortems, pull request discussions and benchmark surprises. Record the engineer who solved it, and run any number through `08-ai-infra/benchmark-claim-skill.md` before it ships.
+{{/if}}
+
+{{#if business:lab}}
+**Where your best raw material is:** reading groups, negative results, and the question everyone asks after a talk. Record the researcher, and check each claim with `08-research-lab/claims-ledger-skill.md` before it ships.
+{{/if}}
 
 {{#if 06-trend-radar}}
 **Builder bonus:** once the Trend Radar runs weekly (`builder-kit/README.md`), its draft digest becomes your Monday idea list.

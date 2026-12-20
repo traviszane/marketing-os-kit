@@ -37,3 +37,10 @@ This project serves two goals:
 - Clean, editorial, high-contrast typography matching `traviszane.com`.
 - Fast mobile experience, zero tracking bloat, zero gimmicks.
 - Include unit tests verifying the ZIP manifest generator produces the exact expected file list for at least 4 user combinations.
+
+## Addendum: AI kits (December 2026)
+- Q1 gains `AI Infra / Dev Tools` and `AI Research Lab`.
+- AI Infra gets everything Startup / Tech gets, plus `08-ai-infra/`.
+- Research Lab gets `08-research-lab/` and lab-specific files in `02-get-found/`, and no `04-launch-kit/`.
+- Both get their own trend radar preset, shipped as `config.example.yaml`.
+- If Q3 == `Claude`, each skill ships as an installable `SKILL.md` folder.

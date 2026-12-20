@@ -1,15 +1,45 @@
+---
+name: repurpose-skill
+description: Turn one finished asset (transcript, post, FAQ or launch memo) into five channel-native pieces, each with a different angle. Use when the user asks to repurpose or get more out of existing content.
+---
+
 # Skill: 1-to-5 Content Repurposer
 
 ## Purpose
-Turn one core asset (a voice note transcript, blog post, customer FAQ, or launch memo) into five distinct, channel-native pieces without repeating the same phrasing.
+Get five useful pieces from one source without saying the same thing five times.
 
-## Instructions
-Read the source material and apply the rules in `voice-skill.md`. Generate:
-1. **The Direct Answer (AEO/FAQ snippet):** 50–70 words answering the core question cleanly for Google AI Overviews and ChatGPT.
-2. **The Contrarian or Story Post (LinkedIn/X):** Focus on one specific tension, mistake, or behind-the-scenes detail from the source.
-3. **The Visual Carousel / Slide Outline:** 5–6 short slides (Headline + 15-word max body per slide).
-4. **The Newsletter Note:** A 150-word personal note to existing customers with one link.
-5. **The Direct Message / Follow-Up:** A 2-sentence text/WhatsApp message a founder or owner can send to a warm lead.
+## Inputs
+The source material, plus `voice-skill.md`. If the source is under about 100 words, say which formats it can't support instead of stretching it.
 
-## Rule
-Do not summarize the whole piece five times. Pick a different angle or detail for each format.
+## Steps
+1. List the distinct details in the source: facts, stories, objections, steps, numbers.
+2. Assign a different lead detail to each format below. No two pieces share an opening idea.
+3. Draft:
+   - **Direct answer (FAQ):** 50–70 words answering the core question, understandable on its own.
+   - **Story or contrarian post (LinkedIn/X):** one tension, mistake or behind-the-scenes detail.
+   - **Carousel outline:** 5–6 slides, each a headline plus at most 15 words.
+   - **Newsletter note:** about 150 words, personal, one link.
+   - **Direct message:** two sentences the owner can send to a warm lead.
+4. Compare the five openings side by side. Rewrite any that repeat.
+
+## Rules
+- **Flag sparingly.** `[CONFIRM FACT]` is only for something the text needs to say and the source doesn't support. Never flag a fact the user gave you. Keep publishable copy clean: leave the gap out of it, and list at most five questions below, most important first.
+- Conditions travel with claims. If the source says "for most orders under 5 kg," no short version may drop it.
+- No new facts. Mark gaps `[CONFIRM FACT]`.
+- If there aren't five distinct details, deliver fewer pieces and say why.
+
+## Example
+**Source:** a transcript about why a repair shop photographs every bike at check-in.
+
+| Format | Lead detail |
+| --- | --- |
+| Direct answer | What happens at check-in, step by step |
+| Story post | The scratched-frame dispute that started the habit |
+| Carousel | What the photos show that owners miss |
+| Newsletter | What to check on your own bike this month |
+| Direct message | "Want me to send the check-in photos of yours?" |
+
+## Output
+1. The angle table, as above.
+2. The five pieces, labeled.
+3. End with: `Draft ready for review—not published.`

@@ -1,0 +1,30 @@
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "[Paper title, exactly as published]",
+  "description": "[One-sentence result with its scope, from your claims ledger]",
+  "url": "https://example.com/research/paper-slug",
+  "datePublished": "[YYYY-MM-DD]",
+  "dateModified": "[YYYY-MM-DD]",
+  "inLanguage": "en",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "[Author name]",
+      "url": "https://example.com/people/author",
+      "sameAs": ["https://orcid.org/[id]"],
+      "affiliation": { "@type": "Organization", "name": "[Lab name]" }
+    }
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "[Lab name]",
+    "url": "https://example.com",
+    "sameAs": [
+      "https://github.com/[org]",
+      "https://huggingface.co/[org]"
+    ]
+  },
+  "sameAs": ["https://arxiv.org/abs/[id]", "https://doi.org/[doi]"],
+  "license": "[License URL]"
+}

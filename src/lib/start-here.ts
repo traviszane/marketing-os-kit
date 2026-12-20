@@ -4,13 +4,14 @@
  *   {{#if 04-launch-kit}} ...shown only if that folder ships... {{/if}}
  *   {{#if !04-launch-kit}} ...shown only if it doesn't... {{/if}}
  *   {{#if business:local}} ...shown only for that answer (any KitAnswers key)... {{/if}}
+ *   {{#if business:startup|infra}} ...shown for any of these answers... {{/if}}
  * Blocks don't nest.
  */
 
 import { labelFor, type KitAnswers } from "./config";
-import { selectModules, selectedFolders } from "./manifest";
+import { selectModules, selectedFolders, skillRefs } from "./manifest";
 
-const IF_BLOCK = /\{\{#if (!?)([\w-]+)(?::([\w-]+))?\}\}\n?([\s\S]*?)\{\{\/if\}\}\n?/g;
+const IF_BLOCK = /\{\{#if (!?)([\w-]+)(?::([\w|-]+))?\}\}\n?([\s\S]*?)\{\{\/if\}\}\n?/g;
 
 export function applyConditionals(
   text: string,
@@ -18,7 +19,7 @@ export function applyConditionals(
   answers: Partial<KitAnswers> = {},
 ): string {
   return text.replace(IF_BLOCK, (_m, neg: string, name: string, value: string | undefined, body: string) => {
-    const hit = value === undefined ? folders.has(name) : answers[name as keyof KitAnswers] === value;
+    const hit = value === undefined ? folders.has(name) : value.split("|").includes(answers[name as keyof KitAnswers] ?? "");
     return hit !== (neg === "!") ? body : "";
   }).replace(/\n{3,}/g, "\n\n");
 }
@@ -42,7 +43,7 @@ export function renderStartHere(answers: KitAnswers, content: Record<string, str
     .map((m) => `- **\`${m.folder}/\`** — ${m.description}`)
     .join("\n");
 
-  return [
+  const doc = [
     "# START HERE — Your Marketing OS",
     "",
     `Built for: **${labelFor("business", answers.business)}** · **${labelFor("setup", answers.setup)}** · **${labelFor("ai", answers.ai)}** · bottleneck: **${labelFor("bottleneck", answers.bottleneck)}**`,
@@ -67,7 +68,8 @@ export function renderStartHere(answers: KitAnswers, content: Record<string, str
     "",
     "---",
     "",
-    "Built by Travis Zane — https://traviszane.com. Free to use and adapt for your own business.",
+    "Built by Travis Zane — https://traviszane.com. Free to use and adapt under the MIT License: https://github.com/traviszane/marketing-os-kit/blob/main/LICENSE",
     "",
   ].join("\n");
+  return skillRefs(doc, answers);
 }
