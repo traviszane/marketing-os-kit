@@ -44,3 +44,6 @@ This project serves two goals:
 - Research Lab gets `08-research-lab/` and lab-specific files in `02-get-found/`, and no `04-launch-kit/`.
 - Both get their own trend radar preset, shipped as `config.example.yaml`.
 - If Q3 == `Claude`, each skill ships as an installable `SKILL.md` folder.
+- AI Infra gets a Hugging Face playbook and audit skill. With `Builder Kit`, it also gets `hf-audit.py` and a weekly workflow.
+- Research Lab gets a research scout skill and research agenda. With `Builder Kit`, it also gets `research-scout/` and a daily workflow.
+- Those two workflows may only read code and open issues.

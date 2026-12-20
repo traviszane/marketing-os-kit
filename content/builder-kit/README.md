@@ -8,6 +8,7 @@ This starter repo runs lightweight, deterministic marketing automations using Gi
 - `../06-trend-radar/classifier.py` — Scores items against your target topics and writes a Markdown draft digest.
 - `../02-get-found/ax-site-audit.py` — Checks your site's AX/AEO basics: AI crawler access, `llms.txt`, sitemap, JSON-LD, text without JavaScript, labels, alt text.
 - `.github/workflows/weekly-digest.yml` — Scheduled run that opens a pull request with the draft digest (and the site audit, if configured). Merging the PR is the approval gate.
+- AI Infra and Research Lab kits include a second workflow in the same folder: a weekly Hugging Face audit, or a daily research scout. Each opens an issue when it has something to report. Setup notes are at the top of the file.
 - `.env.example` — Local settings. Nothing in this kit needs a paid API key.
 
 ## Setup (About 30–60 Minutes)
@@ -30,4 +31,4 @@ This starter repo runs lightweight, deterministic marketing automations using Gi
 ## The Rules This Kit Follows
 - **Deterministic plumbing.** Fetching, deduplicating, scoring, and auditing are plain code. Same input, same output. No model decides what you see.
 - **AI is optional and downstream.** Paste the approved digest into your AI tool with `03-content-engine/idea-to-draft-skill.md` if you want drafts.
-- **Nothing publishes itself.** The workflow's only write action is opening a PR. A human reads, edits, and merges—or closes it.
+- **Nothing publishes itself.** The workflows can only open a PR or an issue. A human reads it and decides what happens next.

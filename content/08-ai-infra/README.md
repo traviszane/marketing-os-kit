@@ -12,6 +12,8 @@ Your buyers check claims. They rerun your benchmark, read the docs before the ho
 | `technical-launch-skill.md` | You're announcing a release to engineers. |
 | `quickstart-review-skill.md` | Before every launch, and whenever signups don't reach a first successful call. |
 | `technical-comparison-template.md` | Buyers keep asking how you differ from a competitor, or from building it themselves. |
+| `hugging-face-playbook.md` | You want developers to find you through the models they run. |
+| `hugging-face-audit-skill.md` | You need a ranked list of what to fix on your Hugging Face pages. The Builder Kit also has a script that collects the facts weekly. |
 | `example/` | You want to see the whole thing done once, from messy changelog to finished post. Start here. |
 
 ## The order that works

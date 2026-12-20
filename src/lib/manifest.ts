@@ -49,11 +49,11 @@ export const MODULES: ModuleRule[] = [
   { folder: "07-guardrails", when: "Always", include: always,
     description: "One-page AI use policy and the human-in-the-loop approval checklist." },
   { folder: "08-ai-infra", when: "AI Infra", include: infra,
-    description: "Benchmark claim checker, technical launch and quickstart review skills, benchmark card, technical comparison template, and one launch worked start to finish." },
+    description: "Benchmark claim checker, technical launch, quickstart review and Hugging Face audit skills, a Hugging Face playbook, benchmark card, technical comparison template, and one launch worked start to finish." },
   { folder: "08-research-lab", when: "Research Lab", include: lab,
-    description: "Claims ledger, paper explainer and model release skills, evaluation template, release checklist, and one paper worked from abstract to public post." },
+    description: "Research scout, claims ledger, paper explainer and model release skills, research agenda, evaluation template, release checklist, and one paper worked from abstract to public post." },
   { folder: "builder-kit", when: "Builder Kit", include: builder,
-    description: "Repo README, .env.example, and a weekly GitHub Action that opens a review PR with the trend digest and site audit." },
+    description: "Repo README, .env.example, and a weekly GitHub Action that opens a review PR with the trend digest and site audit. AI kits add a second scheduled Action." },
 ];
 
 export interface FileRule {
@@ -82,6 +82,12 @@ export const FILE_RULES: FileRule[] = [
   { path: "06-trend-radar/config.example.yaml", when: "Other business types", include: (a) => !infra(a) && !lab(a) },
   { path: "06-trend-radar/config.ai-infra.yaml", as: "06-trend-radar/config.example.yaml", when: "AI Infra", include: infra },
   { path: "06-trend-radar/config.research-lab.yaml", as: "06-trend-radar/config.example.yaml", when: "Research Lab", include: lab },
+  { path: "08-ai-infra/hf-audit.py", when: "AI Infra · Builder Kit", include: (a) => infra(a) && builder(a) },
+  { path: "builder-kit/.github/workflows/weekly-hf-audit.yml", when: "AI Infra · Builder Kit", include: infra },
+  { path: "08-research-lab/research-scout/README.md", when: "Research Lab · Builder Kit", include: (a) => lab(a) && builder(a) },
+  { path: "08-research-lab/research-scout/scout.py", when: "Research Lab · Builder Kit", include: (a) => lab(a) && builder(a) },
+  { path: "08-research-lab/research-scout/scout.example.yaml", when: "Research Lab · Builder Kit", include: (a) => lab(a) && builder(a) },
+  { path: "builder-kit/.github/workflows/daily-research-scout.yml", when: "Research Lab · Builder Kit", include: lab },
   { path: "02-get-found/ax-site-audit.py", when: "Builder Kit", include: builder },
 ];
 

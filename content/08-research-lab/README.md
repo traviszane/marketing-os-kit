@@ -7,14 +7,16 @@ A lab's reputation rests on whether its claims hold up after other people look c
 ## What's here
 | File | Use it when |
 | --- | --- |
-| `claims-ledger-skill.md` | First, always. Maps each public claim to the evidence in the paper. |
+| `research-scout-skill.md` | Every day, to find new work, questions and gaps near your research. The Builder Kit also has a daily script that does the searching. |
+| `research-agenda-template.md` | Before your first scout. It tells the AI what counts as relevant. |
+| `claims-ledger-skill.md` | First, before anything goes public. Maps each public claim to the evidence in the paper. |
 | `paper-explainer-skill.md` | You're turning a paper into a post for people outside the subfield. |
 | `model-release-skill.md` | You're releasing a model, dataset or tool other people will use. |
 | `eval-reporting-template.md` | You're publishing evaluation results. |
 | `release-readiness-checklist.md` | The week before anything goes public. |
 | `example/` | You want to see a paper go from abstract to public post. Start here. |
 
-## The order that works
+## The order that works for a release
 1. Build the claims ledger with an author.
 2. Write the explainer or release from the ledger, not from the abstract.
 3. Authors review for accuracy. Someone outside the project reviews for clarity.

@@ -53,3 +53,15 @@ Goal: your next launch reads like a clear story about a real problem, not a chan
 
 **Day 5 — Launch, make it findable, and log.** Send the newsletter with `05-customers/newsletter-proof-template.md`. Give the launch its own page with a short FAQ ("what is it, who is it for, what does it cost") drafted with `02-get-found/aeo-answer-skill.md`, and link it from your `llms.txt`. Log every reply.
 {{/if}}
+
+{{#if business:infra&setup:builder}}
+**Builder bonus: weekly Hugging Face audit.** Run `python 08-ai-infra/hf-audit.py your-org --domain yourdomain.com`, then give the report to `08-ai-infra/hugging-face-audit-skill.md`. To run it every Monday, set the `HF_ORG` repository variable. Setup notes are at the top of `builder-kit/.github/workflows/weekly-hf-audit.yml`.
+{{/if}}
+
+{{#if business:lab&setup:builder}}
+**Builder bonus: daily research scout.** It searches arXiv, OpenAlex, Hugging Face and Hacker News every morning for new work, conversations and possible gaps near your research, and opens an issue when it finds something. Follow `08-research-lab/research-scout/README.md` (about 20 minutes).
+{{/if}}
+
+{{#if business:lab}}
+**Every day after (5 min):** fill in `08-research-lab/research-agenda-template.md` once, then use `08-research-lab/research-scout-skill.md` to pick at most five things worth acting on. It drafts replies; a person sends them.
+{{/if}}

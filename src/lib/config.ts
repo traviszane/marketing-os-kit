@@ -37,8 +37,8 @@ export const QUESTIONS = [
       { id: "local", label: "Local / Service Business", hint: "Adds Google Business Profile + agent-ready listings, review scripts, LocalBusiness schema." },
       { id: "startup", label: "Startup / Tech", hint: "Adds the launch kit, comparison pages, and agent-ready docs + pricing playbook." },
       { id: "creator", label: "Solo Creator", hint: "Adds an entity + citation checklist and Person schema so AI tools cite you." },
-      { id: "infra", label: "AI Infra / Dev Tools", hint: "Adds benchmark claim checks, technical launches, quickstart review, and a worked example." },
-      { id: "lab", label: "AI Research Lab", hint: "Adds a claims ledger, paper explainers, model releases, and a worked example." },
+      { id: "infra", label: "AI Infra / Dev Tools", hint: "Adds benchmark claim checks, technical launches, a Hugging Face audit and strategy, and a worked example." },
+      { id: "lab", label: "AI Research Lab", hint: "Adds a research scout for new papers and gaps, a claims ledger, model releases, and a worked example." },
     ],
   },
   {

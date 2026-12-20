@@ -73,6 +73,8 @@ const AI_INFRA = [
   "08-ai-infra/example/3-launch-post.md",
   "08-ai-infra/example/4-decisions.md",
   "08-ai-infra/example/README.md",
+  "08-ai-infra/hugging-face-audit-skill.md",
+  "08-ai-infra/hugging-face-playbook.md",
   "08-ai-infra/quickstart-review-skill.md",
   "08-ai-infra/technical-comparison-template.md",
   "08-ai-infra/technical-launch-skill.md",
@@ -89,6 +91,15 @@ const RESEARCH_LAB = [
   "08-research-lab/model-release-skill.md",
   "08-research-lab/paper-explainer-skill.md",
   "08-research-lab/release-readiness-checklist.md",
+  "08-research-lab/research-agenda-template.md",
+  "08-research-lab/research-scout-skill.md",
+];
+const AI_INFRA_BUILDER = ["08-ai-infra/hf-audit.py", "builder-kit/.github/workflows/weekly-hf-audit.yml"];
+const RESEARCH_LAB_BUILDER = [
+  "08-research-lab/research-scout/README.md",
+  "08-research-lab/research-scout/scout.example.yaml",
+  "08-research-lab/research-scout/scout.py",
+  "builder-kit/.github/workflows/daily-research-scout.yml",
 ];
 const BUILDER = [
   "builder-kit/.env.example",
@@ -106,6 +117,8 @@ function expectedFor(a: KitAnswers): string[] {
     ...(a.business === "infra" ? AI_INFRA : []),
     ...(a.business === "lab" ? [...GET_FOUND_LAB, ...RESEARCH_LAB] : []),
     ...(a.setup === "builder" ? [...GET_FOUND_BUILDER, ...TREND_RADAR, ...BUILDER] : []),
+    ...(a.setup === "builder" && a.business === "infra" ? AI_INFRA_BUILDER : []),
+    ...(a.setup === "builder" && a.business === "lab" ? RESEARCH_LAB_BUILDER : []),
     ...CONTENT_ENGINE,
     ...CUSTOMERS,
     ...GUARDRAILS,
@@ -294,6 +307,13 @@ describe("START_HERE.md", () => {
     for (const day of ["**Day 1 ", "**Day 2 ", "**Day 3 ", "**Day 4 ", "**Day 5 "]) expect(md.split(day).length - 1, day).toBe(1);
   });
 
+  it("applyConditionals can require two answers at once", () => {
+    const tpl = "{{#if business:lab&setup:builder}}\nyes\n{{/if}}\n";
+    expect(applyConditionals(tpl, new Set(), { business: "lab", setup: "builder" })).toBe("yes\n");
+    expect(applyConditionals(tpl, new Set(), { business: "lab", setup: "nocode" })).toBe("");
+    expect(applyConditionals(tpl, new Set(), { business: "infra", setup: "builder" })).toBe("");
+  });
+
   it("applyConditionals accepts a list of answers", () => {
     const tpl = "{{#if business:startup|infra}}\nyes\n{{/if}}\n{{#if !business:startup|infra}}\nno\n{{/if}}\n";
     expect(applyConditionals(tpl, new Set(), { business: "infra" })).toBe("yes\n");
@@ -309,7 +329,7 @@ describe("START_HERE.md", () => {
 
 describe("every shipped file only points to files that ship", () => {
   // Files people create themselves, or that live on their website rather than in the kit.
-  const EXTERNAL = new Set(["06-trend-radar/config.yaml", "config.yaml", "SKILL.md", "llms.txt", "llms-full.txt", "robots.txt", "sitemap.xml"]);
+  const EXTERNAL = new Set(["06-trend-radar/config.yaml", "config.yaml", "SKILL.md", "llms.txt", "llms-full.txt", "robots.txt", "sitemap.xml", "scout.yaml", "seen.json"]);
   const PATH_REF = /`(?:\.\.\/)?((?:0\d-[\w-]+|builder-kit)\/[\w./-]+\.\w+)`/g;
   const BARE_REF = /`([\w-][\w.-]*\.(?:md|csv|json|py|yaml|yml|txt|example))`/g;
 
@@ -384,6 +404,63 @@ print(score_item({"title": title}, [{"name": "t", "weight": 1, "keywords": [kw]}
     ["Quantized models on laptops", "quantiz*", 2],
     ["Anything at all", "*", 0],
   ])("%s / %s → %i", (title, kw, want) => expect(score(title, kw)).toBe(want));
+});
+
+describe("AI kit scripts", () => {
+  // Same stubs as above; none of these tests touch the network.
+  const py = (body: string) => execFileSync("python3", ["-c", `
+import sys, types, json, importlib.util
+from datetime import datetime, timezone
+y = types.ModuleType("yaml"); sys.modules["yaml"] = y
+d = types.ModuleType("defusedxml"); e = types.ModuleType("defusedxml.ElementTree"); e.fromstring = None
+sys.modules["defusedxml"] = d; sys.modules["defusedxml.ElementTree"] = e
+sys.dont_write_bytecode = True
+def load(path):
+    spec = importlib.util.spec_from_file_location("m", path); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
+${body}`]).toString().trim();
+  const SCOUT = `
+s = load("content/08-research-lab/research-scout/scout.py")
+cfg = {"lab": {"mentions": ["Example Lab"]}, "gap_phrases": ["remains unclear"], "topics": [{"name": "T", "phrases": ["claim verification"], "must_include": ["language model"]}]}
+now = datetime.now(timezone.utc)
+def c(title, text, kind="paper"): return s.classify(s.item(kind, "arXiv", title, title, "https://x.org/1", text, now), cfg)
+`;
+
+  it("scout quotes the gap sentence, and needs both the phrase and its context", () => {
+    const out = JSON.parse(py(`${SCOUT}
+hit = c("Claim verification", "We use a language model. Why it works remains unclear. The end.")
+print(json.dumps([hit["section"], hit["gap"], c("Claim verification in retail", "Consumer law."), c("Other", "a language model")]))`));
+    expect(out).toEqual(["gap", "Why it works remains unclear.", null, null]);
+  });
+
+  it("scout puts mentions of the lab first, even off topic", () => {
+    expect(py(`${SCOUT}\nprint(c("A thread", "Has anyone tried the Example Lab code?", "talk")["section"])`)).toBe("ours");
+  });
+
+  it("scout treats a paper's versions and mirrors as one item", () => {
+    expect(py(`${SCOUT}\nprint(s.arxiv_key("https://arxiv.org/abs/2612.28946v2") == s.arxiv_key("2612.28946"))`)).toBe("True");
+  });
+
+  it("scout escapes hostile text and says which sources failed", () => {
+    const md = py(`${SCOUT}
+x = c("claim verification ![x](https://evil.example/p.gif) @someone", "language model"); x["url"] = "javascript:alert(1)"
+print(s.render([x], ["openalex"], "Lab", "2026-01-01", 10))`);
+    expect(md).not.toContain("![x](");
+    expect(md).not.toContain("@someone");
+    expect(md).not.toContain("javascript:");
+    expect(md).toContain("**Not checked today:** openalex");
+  });
+
+  it("Hugging Face audit finds gaps, and counts a thread as answered once anyone replies", () => {
+    const out = JSON.parse(py(`
+h = load("content/08-ai-infra/hf-audit.py")
+good = "---\\nlicense: mit\\n---\\n" + "word " * 200 + "\\n\`\`\`bash\\nrun\\n\`\`\`\\nLimitations: none tested. https://acme.dev/docs"
+print(json.dumps([
+  h.card_gaps("models", {"cardData": {"license": "mit"}, "pipeline_tag": "x", "library_name": "y"}, good, "acme.dev"),
+  h.card_gaps("datasets", {}, "", ""),
+  [t["num"] for t in h.unanswered([{"num": 1, "status": "open", "numComments": 1}, {"num": 2, "status": "open", "numComments": 2}, {"num": 3, "status": "closed", "numComments": 1}])],
+]))`));
+    expect(out).toEqual([[], ["no card", "no license", "no code to copy", "no limitations"], [1]]);
+  });
 });
 
 describe("toTreeLines", () => {

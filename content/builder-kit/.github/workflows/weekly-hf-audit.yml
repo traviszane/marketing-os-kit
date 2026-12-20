@@ -1,0 +1,55 @@
+# Weekly Hugging Face Audit
+# Checks your organization's public Hugging Face pages and opens an issue with the report.
+# It reads public data only and never changes anything on Hugging Face.
+#
+# Move this file to /.github/workflows/ at your repo root before enabling Actions. Then set repository
+# variables (Settings → Secrets and variables → Actions → Variables):
+#   HF_ORG      required, e.g. your-org
+#   HF_DOMAIN   optional, e.g. yourdomain.com
+#   HF_LIBRARY  optional, your library's tag on the Hub
+
+name: Weekly Hugging Face Audit
+
+on:
+  schedule:
+    - cron: "0 14 * * 1" # Mondays 14:00 UTC
+  workflow_dispatch: {}
+
+# Least privilege: read the code, open an issue.
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: weekly-hf-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    if: ${{ vars.HF_ORG != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Actions are pinned to exact commits (tag in the comment) so a moved tag can't change what runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Audit
+        env:
+          HF_ORG: ${{ vars.HF_ORG }}
+          HF_DOMAIN: ${{ vars.HF_DOMAIN }}
+          HF_LIBRARY: ${{ vars.HF_LIBRARY }}
+        run: python 08-ai-infra/hf-audit.py --out digests/hf-audit.md
+
+      - name: Open an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create hugging-face-audit --description "Weekly Hugging Face audit" --force
+          gh issue create --title "Hugging Face audit $(date -u +%F)" --label hugging-face-audit --body-file digests/hf-audit.md

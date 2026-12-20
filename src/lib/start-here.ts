@@ -5,22 +5,30 @@
  *   {{#if !04-launch-kit}} ...shown only if it doesn't... {{/if}}
  *   {{#if business:local}} ...shown only for that answer (any KitAnswers key)... {{/if}}
  *   {{#if business:startup|infra}} ...shown for any of these answers... {{/if}}
+ *   {{#if business:lab&setup:builder}} ...shown only when every part is true... {{/if}}
  * Blocks don't nest.
  */
 
 import { labelFor, type KitAnswers } from "./config";
 import { selectModules, selectedFolders, skillRefs } from "./manifest";
 
-const IF_BLOCK = /\{\{#if (!?)([\w-]+)(?::([\w|-]+))?\}\}\n?([\s\S]*?)\{\{\/if\}\}\n?/g;
+const IF_BLOCK = /\{\{#if ([^}]+)\}\}\n?([\s\S]*?)\{\{\/if\}\}\n?/g;
 
 export function applyConditionals(
   text: string,
   folders: Set<string>,
   answers: Partial<KitAnswers> = {},
 ): string {
-  return text.replace(IF_BLOCK, (_m, neg: string, name: string, value: string | undefined, body: string) => {
-    const hit = value === undefined ? folders.has(name) : value.split("|").includes(answers[name as keyof KitAnswers] ?? "");
-    return hit !== (neg === "!") ? body : "";
+  const isTrue = (condition: string) => {
+    const negated = condition.startsWith("!");
+    const [name, value] = condition.replace("!", "").split(":");
+    const hit = value === undefined
+      ? folders.has(name)
+      : value.split("|").includes(answers[name as keyof KitAnswers] ?? "");
+    return hit !== negated;
+  };
+  return text.replace(IF_BLOCK, (_m, conditions: string, body: string) => {
+    return conditions.split("&").every(isTrue) ? body : "";
   }).replace(/\n{3,}/g, "\n\n");
 }
 

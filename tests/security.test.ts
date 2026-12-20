@@ -145,16 +145,32 @@ describe("this repo's CI", () => {
 });
 
 describe("downloadable kit", () => {
-  it("GitHub Actions are pinned to full commit SHAs", () => {
-    const wf = read("content/builder-kit/.github/workflows/weekly-digest.yml");
-    const uses = [...wf.matchAll(/uses:\s*(\S+)/g)].map((m) => m[1]);
+  const workflows = walk("content/builder-kit/.github/workflows");
+
+  it.each(workflows)("%s pins every Action to a full commit SHA", (f) => {
+    const uses = [...read(f).matchAll(/uses:\s*(\S+)/g)].map((m) => m[1]);
     expect(uses.length).toBeGreaterThan(0);
     for (const u of uses) expect(u, u).toMatch(/@[0-9a-f]{40}$/);
   });
 
-  it("workflow never interpolates repository variables directly into shell commands", () => {
-    const wf = read("content/builder-kit/.github/workflows/weekly-digest.yml");
-    for (const run of wf.matchAll(/run:\s*(.+)/g)) expect(run[1], run[1]).not.toMatch(/\$\{\{/);
+  it.each(workflows)("%s never interpolates expressions into shell commands", (f) => {
+    // Covers one-line and block (run: |) commands.
+    for (const run of read(f).matchAll(/^( *)(?:- )?run:(.*(?:\n\1 +.*)*)/gm)) expect(run[2], run[2]).not.toMatch(/\$\{\{/);
+  });
+
+  it("the AI kit workflows can only read code and open issues", () => {
+    for (const n of ["daily-research-scout", "weekly-hf-audit"]) {
+      const wf = read(`content/builder-kit/.github/workflows/${n}.yml`);
+      expect(wf).toMatch(/permissions:\n  contents: read\n  issues: write\n\n/);
+      expect(wf).toContain("persist-credentials: false");
+    }
+  });
+
+  it("the AI kit scripts cap response sizes and send nothing but GET requests", () => {
+    for (const f of ["content/08-research-lab/research-scout/scout.py", "content/08-ai-infra/hf-audit.py"]) {
+      expect(read(f)).toMatch(/resp\.read\(MAX_\w+ \+ 1\)/);
+      expect(read(f)).not.toMatch(/method=|data=|subprocess|os\.system|eval\(/);
+    }
   });
 
   it("Python scripts only fetch http(s) URLs and parse feeds with defusedxml", () => {

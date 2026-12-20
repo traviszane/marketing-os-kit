@@ -18,6 +18,7 @@ The first version of the skills scattered `[CONFIRM FACT]` flags through copy th
 - `bun run evals --write` rescores the saved outputs. It makes no AI calls.
 
 ## Limits
+- `research-scout-skill` and `hugging-face-audit-skill` were added later and haven't been evaluated.
 - One run per request. Small differences would mean nothing.
 - Each agent handled five or six requests in one session, so they weren't fully independent.
 - The checks look for key facts with text patterns. They can't judge writing quality, and both sides hit the ceiling, so harder cases are needed to tell them apart.

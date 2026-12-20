@@ -29,12 +29,12 @@ Cloudflare. Only run it when the owner asks.
 |---|---|
 | `content/` | Single source of truth for the zip. Folders map 1:1 to folders in the zip. `_`-prefixed folders (`_start-here/`) are build-time partials and never ship. |
 | `src/lib/manifest.ts` | Assembly rules and the pure `buildManifest(answers, paths)`. `MODULES` picks folders; `FILE_RULES` narrows files inside a shipped folder. |
-| `src/lib/start-here.ts` | Builds `START_HERE.md` from `content/_start-here/` partials (`{{#if ...}}` blocks, no nesting). |
+| `src/lib/start-here.ts` | Builds `START_HERE.md` from `content/_start-here/` partials (`{{#if ...}}` blocks; join conditions with `&`, no nesting). |
 | `src/lib/content-index.ts` | Reads `content/` (dotfiles included) at build time. |
 | `src/lib/zip.ts` | Zips the embedded content in the browser with lazy-loaded JSZip. |
 | `src/lib/config.ts` | The 4 questions and their answers. |
 | `src/pages/index.astro`, `src/scripts/app.ts`, `src/styles/` | The page. |
-| `content/08-ai-infra/`, `content/08-research-lab/` | The two AI kits, each with a fictional worked example in `example/`. |
+| `content/08-ai-infra/`, `content/08-research-lab/` | The two AI kits, each with a fictional worked example in `example/`. Builder kits add `hf-audit.py` (AI Infra) or `research-scout/` (Research Lab), each with its own scheduled workflow in `content/builder-kit/.github/workflows/`. |
 | `evals/` | Skill evaluations: requests in `cases/`, checks in `cases.ts`, saved outputs, and `RESULTS.md`. `bun run evals` rescores them. |
 | `tests/manifest.test.ts` | Pins the exact manifest for all answer combinations. |
 | `tests/security.test.ts` | Pins headers, the edge Worker's behavior, the deploy gate, pinned Action SHAs and the kit scripts' input handling. |
@@ -71,6 +71,15 @@ Cloudflare. Only run it when the owner asks.
 
 ## Status (2026-12-20)
 
-The AI Infra and Research Lab kits are on `main`, along with the rewritten skills, the trend radar
-fixes and `evals/`. Not yet tested: the kit's weekly GitHub Action end to end, and installing the
-skills in the Claude app.
+The AI Infra and Research Lab kits are live, along with the rewritten skills, the trend radar fixes
+and `evals/`.
+
+On branch `research-scout`, not merged or deployed: the Research Lab daily research scout and the AI
+Infra Hugging Face audit, playbook and skill. Both scripts were run against the live public APIs.
+
+Not yet tested: any of the kit's GitHub Actions end to end, installing the skills in the Claude app,
+and evals for `research-scout-skill` and `hugging-face-audit-skill`.
+
+Two findings worth keeping: the Hub's `repoOwner.isParticipating` stays false when staff reply from
+personal accounts, so the audit counts replies instead; and an organization's profile page is a
+Space that listings leave out, so it has to be requested by name.

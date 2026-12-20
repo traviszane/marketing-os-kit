@@ -4,7 +4,7 @@
 
 The kit is for local businesses, startups, solo creators, AI infrastructure companies and AI research labs. It works with Claude, ChatGPT and Gemini. There is no email gate, account or tracking, and the zip is assembled in the visitor's browser. It costs nothing and is MIT licensed.
 
-The No-Code Kit is documents, spreadsheets and AI skills. The Builder Kit adds Python scripts (a keyword-scored trend radar and a site audit) and a weekly GitHub Action that opens a pull request for review. Nothing in the kit publishes by itself.
+The No-Code Kit is documents, spreadsheets and AI skills. The Builder Kit adds Python scripts (a keyword-scored trend radar and a site audit) and a weekly GitHub Action that opens a pull request for review. The AI lab Builder Kit also has a daily research scout covering arXiv, OpenAlex, Hugging Face and Hacker News, and the AI infrastructure Builder Kit has a weekly Hugging Face audit. Nothing in the kit publishes by itself.
 
 ## Start here
 - [Build a kit](https://kit.traviszane.com/#build): The four questions, a live file preview and the download.
