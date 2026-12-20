@@ -71,6 +71,6 @@ Cloudflare. Only run it when the owner asks.
 
 ## Status (2026-12-20)
 
-Branch `ai-kits` adds the AI Infra and Research Lab kits, rewrites the core skills, and fixes the
-trend radar, the site's own AEO gaps and a mobile overflow. Not pushed or deployed: both need the
-owner's OK.
+The AI Infra and Research Lab kits are on `main`, along with the rewritten skills, the trend radar
+fixes and `evals/`. Not yet tested: the kit's weekly GitHub Action end to end, and installing the
+skills in the Claude app.
