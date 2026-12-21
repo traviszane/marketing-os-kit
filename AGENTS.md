@@ -69,13 +69,11 @@ Cloudflare. Only run it when the owner asks.
 - `test.yml`: `bun install`, `bun run test`, `bun run build` and `bun run verify:dist` on every push
   and pull request, with a read-only token.
 
-## Status (2026-12-20)
+## Status (2026-12-21)
 
-The AI Infra and Research Lab kits are live, along with the rewritten skills, the trend radar fixes
-and `evals/`.
-
-On branch `research-scout`, not merged or deployed: the Research Lab daily research scout and the AI
-Infra Hugging Face audit, playbook and skill. Both scripts were run against the live public APIs.
+The AI Infra and Research Lab kits are live, along with the rewritten skills, the trend radar fixes,
+`evals/`, the Research Lab daily research scout and the AI Infra Hugging Face audit, playbook and
+skill. Both scripts were run against the live public APIs.
 
 Not yet tested: any of the kit's GitHub Actions end to end, installing the skills in the Claude app,
 and evals for `research-scout-skill` and `hugging-face-audit-skill`.
