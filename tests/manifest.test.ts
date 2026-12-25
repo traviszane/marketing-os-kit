@@ -377,8 +377,14 @@ print(json.dumps([hit["section"], hit["gap"], c("Claim verification in retail", 
   it("scout ignores to-do issues and issue template text, but keeps someone who is stuck", () => {
     const out = JSON.parse(py(`${SCOUT}
 def gh(body): return s.classify(s.item("talk", "GitHub issue in a/b", body, "language model claim verification", "https://x.org/1", s.issue_text(body), now, needs_gap=True), cfg)
-print(json.dumps([gh("Add it to the pipeline."), gh("## Checklist\\n- [x] I read what remains unclear\\n<!-- remains\\nunclear -->\\nAdd it."), gh("### Problem\\n**What remains unclear?**\\nWhy it stalls remains unclear.\\n## Notes")["gap"]]))`));
-    expect(out).toEqual([null, null, "Why it stalls remains unclear."]);
+print(json.dumps([gh("Add it to the pipeline."), gh("## Checklist\\n- [x] I read what remains unclear\\n<!-- remains\\nunclear -->\\nAdd it."), gh("Add any other context, or what remains unclear, here."), gh("### Problem\\n**What remains unclear?**\\nWhy it stalls remains unclear.\\n## Notes")["gap"]]))`));
+    expect(out).toEqual([null, null, null, "Why it stalls remains unclear."]);
+  });
+
+  it("reports never link straight to someone's GitHub issue, which would post a mention in their project", () => {
+    const links = JSON.parse(py(`${SCOUT}
+print(json.dumps([s.md_link(u) for u in ["https://github.com/a/b/issues/1", "https://www.github.com/a/b/pull/2#x", "https://github.com/a/b/releases/tag/v1", "https://e.co/github.com/a/b/issues/1"]]))`));
+    expect(links).toEqual(["<https://redirect.github.com/a/b/issues/1>", "<https://redirect.github.com/a/b/pull/2#x>", "<https://github.com/a/b/releases/tag/v1>", "<https://e.co/github.com/a/b/issues/1>"]);
   });
 
   it("scout treats a paper's versions and mirrors as one item", () => {

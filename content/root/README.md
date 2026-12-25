@@ -30,6 +30,8 @@ To run the scheduled jobs, push this folder to a **private** GitHub repo. The `.
 
 Set variables under **Settings → Secrets and variables → Actions → Variables**. Run each workflow once by hand from the **Actions** tab to check it.
 
+GitHub won't run checks on the weekly digest's pull request until a person clicks **Approve workflows to run** on it. That's expected when a workflow opens a pull request.
+
 ## Run it yourself
 ```bash
 python automation/trend-radar/collector.py

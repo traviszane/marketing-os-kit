@@ -104,7 +104,7 @@ try {
             return value;
           })]));
         writeFileSync(ghLog, "");
-        for (const step of job.steps.filter((s: any) => s.run && !s.run.startsWith("pip "))) {
+        for (const step of job.steps.filter((s: any) => s.run && !s.run.startsWith("pip ") && !s.if?.includes("failure()"))) {
           writeFileSync(outFile, "");
           const p = sh(kit, step.run, { ...fill(job.env), ...fill(step.env), GITHUB_OUTPUT: outFile });
           for (const l of readFileSync(outFile, "utf8").split("\n")) if (l.includes("=")) outputs[l.slice(0, l.indexOf("="))] = l.slice(l.indexOf("=") + 1);

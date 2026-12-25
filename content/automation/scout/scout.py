@@ -164,6 +164,7 @@ def from_hacker_news(cfg: dict, since: datetime):
 def issue_text(body: str) -> str:
     """Drops headings, checkboxes and hidden notes: issue templates are full of them, and nobody typed them."""
     body = re.sub(r"<!--.*?-->", " ", body[:20_000], flags=re.S)
+    body = re.sub(r"A clear and concise description of[^\n]*|I'm always frustrated when \[\.\.\.\]|Add any other context[^\n]*", " ", body)
     return re.sub(r"^[ \t]*(?:(?:#+ |[-*] \[[ xX]\])[^\n]*|\*\*[^*\n]+\*\*:?[ \t]*)$", " ", body, flags=re.M)
 
 

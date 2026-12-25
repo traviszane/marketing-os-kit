@@ -85,7 +85,12 @@ sources with a stand-in for `gh`.
 
 All 18 skills have been evaluated (`evals/RESULTS.md`).
 
-Not yet tested: the workflows on GitHub itself, and installing the skills in the Claude app.
+The AI Infra Builder Kit's four workflows ran on GitHub on 2026-12-25, in the private repo
+`marketing-os-kit-test` (its workflows are now disabled). A false claim was blocked and the corrected
+draft passed.
+
+Not yet tested: installing the skills in the Claude app, and the Research Lab and Series A–C workflows on
+GitHub itself (they use the same files with different settings).
 
 GitHub's issue search ignores `OR` groups unless `advanced_search=true` is set, with no error. The scout
 depends on it to find people who are stuck instead of teams' own to-do lists.

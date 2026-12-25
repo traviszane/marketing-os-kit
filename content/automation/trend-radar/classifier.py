@@ -63,6 +63,8 @@ def md_text(text: str) -> str:
 
 
 def md_link(url: str) -> str:
+    # A plain link to someone's issue makes GitHub post "mentioned this" in their project. This address doesn't.
+    url = re.sub(r"^https?://(?:www\.)?github\.com/(?=[^/]+/[^/]+/(?:issues|pull|discussions|commit)/)", "https://redirect.github.com/", url)
     return f"<{url}>" if url.startswith(("http://", "https://")) and not re.search(r"[\s<>]", url) else "[no link]"
 
 
