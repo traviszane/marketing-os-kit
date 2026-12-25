@@ -1,7 +1,7 @@
-# Research scout config
+# Daily scout config: research lab
 # Copy to scout.yaml (same folder) and replace the example with your lab's work.
 
-lab:
+you:
   name: Example Lab
   # Names only you would be called: lab name, paper titles, method names, arXiv IDs.
   # A match here goes to the top of the report.
@@ -59,6 +59,7 @@ sources:
   hugging_face_papers: true
   hugging_face_hub: true
   hugging_face_discussions: true
+  github_issues: false
   hacker_news: true
 
 # How far back to look. Items already reported are never repeated, so keep this at 7:

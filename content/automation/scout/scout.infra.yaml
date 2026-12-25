@@ -1,0 +1,57 @@
+# Daily scout config: AI infrastructure
+# Copy to scout.yaml (same folder) and replace the example topics with the problems you solve.
+# Fewer, sharper phrases beat a long list: each one is a separate search.
+
+you:
+  name: Example Company
+  # Names only you would be called: company, product or package name. A match here goes to the top of the report.
+  mentions: []
+  # Your Hugging Face organization, if you have one. New discussions on its repositories are always reported.
+  hugging_face: ""
+  # Other Hugging Face repositories where your users talk, e.g. "some-org/some-model".
+  watch_repos: []
+
+topics:
+  # phrases: what people type when they have the problem, not what your homepage calls it. Two to four words work best.
+  # must_include: optional, for phrases other fields also use. The item must contain one of these too.
+  - name: Serving latency
+    phrases: ["time to first token", "slow inference", "prefix caching", "speculative decoding"]
+  - name: GPU memory and cost
+    phrases: ["kv cache", "gpu utilization", "inference cost"]
+    must_include: ["llm", "model", "inference", "vllm", "gpu"]
+
+# If a matching item also contains one of these, it's listed as an unsolved problem, with the sentence quoted.
+gap_phrases:
+  - "is there a way"
+  - "does anyone know"
+  - "has anyone"
+  - "any workaround"
+  - "looking for"
+  - "alternative to"
+  - "alternatives to"
+  - "switched from"
+  - "moving away from"
+  - "migrating from"
+  - "too expensive"
+  - "too slow"
+  - "out of memory"
+  - "not supported"
+  - "no support for"
+  - "feature request"
+  - "would be great if"
+  - "frustrat*"
+  - "gave up"
+
+# Turn a source off with: false
+sources:
+  github_issues: true
+  hacker_news: true
+  hugging_face_discussions: true
+  hugging_face_papers: true
+  arxiv: false
+  openalex: false
+  hugging_face_hub: false
+
+# How far back to look. Items already reported are never repeated.
+lookback_days: 7
+max_per_section: 10

@@ -1,0 +1,13 @@
+input,plan,last_actual,what_it_means
+days_in_period,90,,Length of the period you're planning
+new_arr_target,1050000,1500000,New annual recurring revenue to close in the period
+average_deal,40000,40000,Average first-year value of a new deal
+win_rate,0.25,0.25,Share of opportunities that become customers (0.25 is 25%)
+lead_to_opportunity,0.20,0.20,Share of qualified leads that become opportunities
+sales_cycle_days,75,75,Average days from opportunity to signed
+open_pipeline,3600000,,Value of open opportunities expected to be decided in this period
+planned_leads,900,700,Qualified leads planned for the whole period
+ramped_reps,10,8,Sales people already at full productivity
+deals_per_rep,5,5,Deals one ramped rep closes in the period
+sales_marketing_cost,1500000,1200000,All sales and marketing cost for the period including salaries
+gross_margin,0.75,0.75,Gross margin on that revenue (0.75 is 75%)

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Daily research scout.
+"""Daily scout.
 
-Looks for people working on, asking about, or pointing out gaps in your lab's research area:
+Looks for people working on, asking about, or struggling with the problems you care about:
 arXiv, OpenAlex (journals and other preprints), Hugging Face papers, models, datasets and
-discussions, and Hacker News. Writes <SCOUT_OUTPUT_DIR>/YYYY-MM-DD-scout.md.
+discussions, public GitHub issues, and Hacker News. Writes <SCOUT_OUTPUT_DIR>/YYYY-MM-DD-scout.md.
 
 Uses public APIs, not page scraping. Every match is explained. No AI calls, no posting.
 Run from the repo root:  python automation/scout/scout.py
@@ -36,8 +36,8 @@ USER_AGENT = "marketing-os-research-scout/1.0"
 REMEMBER_DAYS = 180
 
 SECTIONS = [
-    ("ours", "About your work", "Someone mentions your lab or papers, or opened a discussion on your repositories."),
-    ("gap", "Possible gaps near your research", "The text matches one of your topics and describes something unsolved. Read the source before believing it."),
+    ("ours", "About your work", "Someone mentions you by name, or opened a discussion on your repositories."),
+    ("gap", "Possible gaps and unsolved problems", "The text matches one of your topics and describes something that isn't solved. Read the source before believing it."),
     ("talk", "Conversations", "People discussing your topics."),
     ("paper", "New papers in your area", ""),
     ("artifact", "New models and datasets", ""),
@@ -46,10 +46,12 @@ SECTIONS = [
 
 # ---- fetching ----
 
-def get(url: str) -> bytes:
+def get(url: str, token: str = "") -> bytes:
     if urlparse(url).scheme not in ("http", "https"):
         raise ValueError("only http(s) URLs are allowed")
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    if token:
+        req.add_unredirected_header("Authorization", f"Bearer {token}")  # never follows a redirect to another host
     for attempt in (1, 2):
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
@@ -64,8 +66,8 @@ def get(url: str) -> bytes:
     return gunzip(body)
 
 
-def get_json(url: str):
-    return json.loads(get(url))
+def get_json(url: str, token: str = ""):
+    return json.loads(get(url, token))
 
 
 def item(kind: str, source: str, key: str, title: str, url: str, text: str = "", when: datetime | None = None, **extra) -> dict:
@@ -133,9 +135,9 @@ def from_hf_hub(cfg: dict, since: datetime):
 
 
 def from_hf_discussions(cfg: dict, since: datetime):
-    lab = cfg.get("lab") or {}
-    repos = [(r, False) for r in lab.get("watch_repos") or []]
-    org = lab.get("hugging_face")
+    you = cfg.get("you") or {}
+    repos = [(r, False) for r in you.get("watch_repos") or []]
+    org = you.get("hugging_face")
     if org:
         for kind in ("models", "datasets"):
             rows = get_json(f"{HF}/api/{kind}?" + urlencode({"author": org, "sort": "lastModified", "direction": -1, "limit": 15}))
@@ -159,12 +161,32 @@ def from_hacker_news(cfg: dict, since: datetime):
                            h.get("comment_text") or h.get("story_text"), parse_date(h.get("created_at")))
 
 
+def from_github_issues(cfg: dict, since: datetime):
+    """Public issues only. The token GitHub Actions provides raises the search limit; it's optional elsewhere."""
+    token = os.environ.get("GITHUB_TOKEN", "")
+    first = True
+    for topic in cfg["topics"]:
+        for phrase in topic["phrases"]:
+            if not first:
+                time.sleep(2.5 if token else 7)  # search allows 30 requests a minute with a token, 10 without
+            first = False
+            query = f'"{phrase.replace(chr(34), " ")}" in:title,body is:issue is:public created:>={since.date()}'
+            for r in get_json("https://api.github.com/search/issues?" + urlencode({
+                    "q": query, "sort": "created", "order": "desc", "per_page": 30}), token).get("items", []):
+                if (r.get("user") or {}).get("type") == "Bot":
+                    continue
+                repo = "/".join(urlparse(r["html_url"]).path.split("/")[1:3])
+                yield item("talk", f"GitHub issue in {repo}", f"gh:{r['html_url']}", r.get("title"), r["html_url"],
+                           (r.get("body") or "")[:4000], parse_date(r.get("created_at")))
+
+
 SOURCES = {
     "arxiv": from_arxiv,
     "openalex": from_openalex,
     "hugging_face_papers": from_hf_papers,
     "hugging_face_hub": from_hf_hub,
     "hugging_face_discussions": from_hf_discussions,
+    "github_issues": from_github_issues,
     "hacker_news": from_hacker_news,
 }
 
@@ -202,7 +224,7 @@ def classify(it: dict, cfg: dict) -> dict | None:
         why.append(f'{it["topic"]}: {it["why"]}')
 
     section = it["kind"]
-    ours = [m for m in (cfg.get("lab") or {}).get("mentions") or [] if keyword_pattern(m).search(f"{title} {body}")]
+    ours = [m for m in (cfg.get("you") or {}).get("mentions") or [] if keyword_pattern(m).search(f"{title} {body}")]
     if it.get("ours") or ours:
         section, score = "ours", score + 5
         why += [f'mentions "{m}"' for m in ours] or ["on your repository"]
@@ -232,10 +254,10 @@ def top(found: list[dict], section: str) -> list[dict]:
     return sorted((f for f in found if f["section"] == section), key=lambda f: (-f["score"], f["title"]))
 
 
-def render(found: list[dict], failed: list[str], lab: str, today: str, limit: int) -> str:
-    lines = [f"# Research scout: {md_text(lab)} — {today} (DRAFT)", "",
+def render(found: list[dict], failed: list[str], name: str, today: str, limit: int) -> str:
+    lines = [f"# Daily scout: {md_text(name)} — {today} (DRAFT)", "",
              "> Found by phrase matching. Nothing here has been read or verified by a person.",
-             "> Triage it with the research scout skill, then open the source before you act.", ""]
+             "> Triage it with the scout skill in 06-signals, then open the source before you act.", ""]
     if failed:
         lines += [f"**Not checked today:** {', '.join(failed)}. Results may be missing from these sources.", ""]
     for key, heading, note in SECTIONS:
@@ -306,14 +328,14 @@ def main() -> int:
 
     today = now.date().isoformat()
     limit = int(cfg.get("max_per_section", 10))
-    lab = (cfg.get("lab") or {}).get("name") or "your lab"
+    who = (cfg.get("you") or {}).get("name") or "your team"
     out_path = out_dir / f"{today}-scout.md"
     run = 2
     while found and out_path.exists():  # a second run on the same day must not replace the first report
         out_path = out_dir / f"{today}-scout-{run}.md"
         run += 1
     if found or not out_path.exists():
-        report = render(list(found.values()), failed, lab, today, limit)
+        report = render(list(found.values()), failed, who, today, limit)
         out_path.write_text(report[:60_000], encoding="utf-8")  # GitHub refuses issues over 65,536 characters
 
     cutoff = (now - timedelta(days=REMEMBER_DAYS)).date().isoformat()

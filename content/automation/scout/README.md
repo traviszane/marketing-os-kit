@@ -1,40 +1,42 @@
-# Research Scout
+# Daily Scout
 
-A daily agent that looks for people working on, asking about or pointing out gaps in your research area.
+Looks every morning for people working on, asking about or stuck on the problems you care about.
 
-**Code finds. AI triages. You decide.** The script collects and explains matches. `../research-scout-skill.md` judges them against your research agenda. Nothing contacts anyone.
+**Code finds. AI triages. You decide.** The script collects matches and explains each one. The scout skill in `06-signals/` judges them. Nothing contacts anyone.
 
-## What it checks
-| Source | What it finds |
-| --- | --- |
-| arXiv | New preprints that match your phrases |
-| OpenAlex | Journal and conference papers, and preprints from other servers |
-| Hugging Face Papers | Papers the community is sharing |
-| Hugging Face models and datasets | New artifacts with your terms in their name |
-| Hugging Face discussions | New threads on your repositories, and on any you choose to watch |
-| Hacker News | Stories and comments that use your phrases |
+## What it can check
+| Source | What it finds | Best for |
+| --- | --- | --- |
+| GitHub issues | People hitting your problem in public projects | Companies |
+| Hacker News | Stories and comments that use your phrases | Everyone |
+| Hugging Face discussions | New threads on your repositories, and on any you watch | AI companies, labs |
+| Hugging Face papers | Papers the community is sharing | AI companies, labs |
+| arXiv | New preprints | Labs |
+| OpenAlex | Journal papers, and preprints from other servers | Labs |
+| Hugging Face models and datasets | New artifacts with your terms in their name | Labs |
 
-It uses each site's public API. It doesn't read X, LinkedIn, Reddit, Discord or paywalled text, and for papers it sees titles and abstracts only. **Gaps described deep inside a paper won't show up.**
+The example config turns on the ones that suit your kit. It uses each site's public API, and it doesn't read X, LinkedIn, Reddit, Discord or paywalled text. For papers it sees titles and abstracts only.
 
 ## Set it up (about 20 minutes)
-1. Copy `scout.example.yaml` to `scout.yaml`. Replace the topics with yours, and add your lab's name and paper titles under `mentions`.
-2. Run it from the repo root:
+1. Run `python automation/kit.py setup`. It copies `scout.example.yaml` to `scout.yaml`.
+2. Edit `scout.yaml`: replace the topics with yours and add your names under `mentions`.
+3. Try it from the repo root:
    ```bash
-   pip install -r automation/requirements.txt
    python automation/scout/scout.py
    ```
-3. Open `digests/scout/`. If it's flooded, make your phrases longer, or add `must_include` words. If it's empty, add the words your field uses, not the words in your pitch.
-4. Follow `README.md` to put the kit in a **private** GitHub repo. `daily-scout.yml` then runs every morning and opens an issue, only when there's something new.
+4. Open `digests/scout/`. If it's flooded, make your phrases longer or add `must_include` words. If it's empty, use the words people type when they're stuck, not the words in your pitch.
+5. Push the kit to a **private** GitHub repo. `daily-scout.yml` then runs every morning and opens an issue, only when there's something new.
 
-To try a run again from scratch, delete `digests/scout/seen.json`.
+To start again from scratch, delete `digests/scout/seen.json`.
 
 ## Have AI read it every day
-The script makes no AI calls. To add daily triage, fill in `../research-agenda-template.md`, then schedule a daily task in an AI tool that can read the repo:
+The script makes no AI calls. To add daily triage, schedule a task in an AI tool that can read the repo:
 
-> Open the newest issue labeled research-scout. Use the research scout skill with our research agenda. Give me at most five things worth my time. Don't post or send anything.
+> Open the newest issue labeled daily-scout. Use the scout skill in 06-signals. Give me at most five things worth my time. Don't post or send anything.
 
 ## Limits
 - It matches phrases, not meaning. Someone describing your problem in other words will be missed.
-- A "possible gap" is a sentence that sounds like one. Some are already solved, and some are only a paper's introduction.
-- OpenAlex shares a small free allowance between everyone on the same network. If it's often listed as "not checked," get a free key and save it as a repository secret named `OPENALEX_API_KEY`.
-- GitHub pauses scheduled workflows in repos with no activity for 60 days.
+- An "unsolved problem" is a sentence that sounds like one. Some are already solved.
+- GitHub search without a token is slow. In GitHub Actions a token is provided automatically.
+- OpenAlex shares a small free allowance between everyone on the same network. If it's often "not checked," get a free key and save it as a repository secret named `OPENALEX_API_KEY`.
+- GitHub pauses scheduled workflows in public repos with no activity for 60 days.

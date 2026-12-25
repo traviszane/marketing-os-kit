@@ -1,0 +1,58 @@
+# Daily scout config: software company
+# Copy to scout.yaml (same folder) and replace the example topics with the problems you solve.
+# Fewer, sharper phrases beat a long list: each one is a separate search.
+
+you:
+  name: Example Company
+  # Names only you would be called: company, product or package name. A match here goes to the top of the report.
+  mentions: []
+  # Your Hugging Face organization, if you have one. New discussions on its repositories are always reported.
+  hugging_face: ""
+  # Other Hugging Face repositories where your users talk, e.g. "some-org/some-model".
+  watch_repos: []
+
+topics:
+  # phrases: what people type when they have the problem, not what your homepage calls it. Two to four words work best.
+  # must_include: optional, for phrases other fields also use. The item must contain one of these too.
+  # This example is for a company that sells data pipeline monitoring.
+  - name: Broken pipelines
+    phrases: ["pipeline monitoring", "silent failure", "stale data"]
+    must_include: ["data", "etl", "airflow", "dbt", "warehouse"]
+  - name: Data quality
+    phrases: ["data quality checks", "schema drift", "data observability"]
+
+# If a matching item also contains one of these, it's listed as an unsolved problem, with the sentence quoted.
+gap_phrases:
+  - "is there a way"
+  - "does anyone know"
+  - "has anyone"
+  - "any workaround"
+  - "looking for"
+  - "alternative to"
+  - "alternatives to"
+  - "switched from"
+  - "moving away from"
+  - "migrating from"
+  - "too expensive"
+  - "too slow"
+  - "out of memory"
+  - "not supported"
+  - "no support for"
+  - "feature request"
+  - "would be great if"
+  - "frustrat*"
+  - "gave up"
+
+# Turn a source off with: false
+sources:
+  github_issues: true
+  hacker_news: true
+  hugging_face_discussions: false
+  hugging_face_papers: false
+  arxiv: false
+  openalex: false
+  hugging_face_hub: false
+
+# How far back to look. Items already reported are never repeated.
+lookback_days: 7
+max_per_section: 10
