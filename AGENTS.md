@@ -77,8 +77,7 @@ Cloudflare. Only run it when the owner asks.
 
 ## Status (2026-12-25)
 
-Live: the version before the reorganization (`main` at e5b3fb5). On branch `kit-structure`, not pushed or
-deployed: folders organized by job, the Series A–C kit (`07-growth/`, plan check), the claims register and
+Live: folders organized by job, the Series A–C kit (`07-growth/`, plan check), the claims register and
 check, scouts for Series A–C and AI Infra, `kit.py`, shareable links and the "See it work" section.
 
 Tested: every kit's setup and tools on real zips, and every workflow's own `run:` steps against live
