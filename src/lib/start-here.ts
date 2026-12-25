@@ -1,8 +1,8 @@
 /**
  * Builds the tailored START_HERE.md from partials in /content/_start-here.
  * Partials support one tiny directive so copy stays honest about what's in the zip:
- *   {{#if 04-launch-kit}} ...shown only if that folder ships... {{/if}}
- *   {{#if !04-launch-kit}} ...shown only if it doesn't... {{/if}}
+ *   {{#if 05-launch}} ...shown only if that folder ships... {{/if}}
+ *   {{#if !05-launch}} ...shown only if it doesn't... {{/if}}
  *   {{#if business:local}} ...shown only for that answer (any KitAnswers key)... {{/if}}
  *   {{#if business:startup|infra}} ...shown for any of these answers... {{/if}}
  *   {{#if business:lab&setup:builder}} ...shown only when every part is true... {{/if}}

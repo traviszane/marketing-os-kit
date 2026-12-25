@@ -172,7 +172,7 @@ export function buildEntries(answers: Partial<KitAnswers>, contentPaths: string[
 
 /**
  * Returns the exact, sorted list of file paths that will be written to the zip.
- * `contentPaths` are paths relative to /content (e.g. "01-brand-foundation/voice-skill.md").
+ * `contentPaths` are paths relative to /content (e.g. "01-foundation/voice-skill.md").
  */
 export function buildManifest(answers: Partial<KitAnswers>, contentPaths: string[]): string[] {
   return buildEntries(answers, contentPaths).map((e) => e.path);
