@@ -1,0 +1,35 @@
+# Claims Check
+# On every pull request that touches drafts/ or 02-proof/, fails if a number or superlative
+# isn't backed by an approved claim, or is missing the conditions that make it true.
+# Every Monday, fails if an approved claim has expired, so its owner gets an email.
+# Make it a required check: Settings -> Branches -> Add rule -> Require status checks.
+
+name: Claims Check
+
+on:
+  pull_request:
+    paths: ["drafts/**", "02-proof/**", "automation/claims-check.py"]
+  schedule:
+    - cron: "0 13 * * 1" # Mondays 13:00 UTC
+  workflow_dispatch: {}
+
+# Least privilege: this workflow only reads.
+permissions:
+  contents: read
+
+jobs:
+  claims:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Actions are pinned to exact commits (tag in the comment) so a moved tag can't change what runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Check drafts and claims
+        run: python automation/claims-check.py

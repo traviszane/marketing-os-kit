@@ -16,6 +16,8 @@ type Rule = (a: Partial<KitAnswers>) => boolean;
 
 export interface ModuleRule {
   folder: string;
+  /** Its files ship at the top of the zip instead of in a folder. */
+  topLevel?: boolean;
   /** Human-readable rule, shown in the site's assembly-rules table. */
   when: string;
   description: string;
@@ -23,75 +25,110 @@ export interface ModuleRule {
 }
 
 const always: Rule = () => true;
-const local: Rule = (a) => a.business === "local";
-const startup: Rule = (a) => a.business === "startup";
-const infra: Rule = (a) => a.business === "infra";
-const lab: Rule = (a) => a.business === "lab";
-/** AI infra companies are software startups too, so they get the startup files plus their own. */
-const software: Rule = (a) => startup(a) || infra(a);
-const creator: Rule = (a) => a.business === "creator";
+const is = (...types: KitAnswers["business"][]): Rule => (a) => a.business !== undefined && types.includes(a.business);
 const builder: Rule = (a) => a.setup === "builder";
+const local = is("local");
+const creator = is("creator");
+const infra = is("infra");
+const lab = is("lab");
+/** Companies that sell software. AI infra and Series A–C kits build on the startup files. */
+const software = is("startup", "scaleup", "infra");
+/** Teams with a plan, a board and a sales team. */
+const growth = is("scaleup", "infra");
+/** Audiences whose public numbers get checked by strangers. */
+const claims = is("startup", "scaleup", "infra", "lab");
+const signals = is("scaleup", "infra", "lab");
 
-/** Folder rules. Order here is the order modules are described in START_HERE. */
+/** Folders are jobs, in the order you'd do them. Audiences change what's inside, not where things live. */
 export const MODULES: ModuleRule[] = [
-  { folder: "01-brand-foundation", when: "Always", include: always,
-    description: "Positioning worksheet, voice guide, and the voice-enforcer skill every other skill depends on." },
-  { folder: "02-get-found", when: "Always · files vary", include: always,
-    description: "AEO + AX: answer-page skill and template, agent-readiness checklist, llms.txt template, AI visibility tracker, plus the schema and playbook for your business type." },
-  { folder: "03-content-engine", when: "Always", include: always,
-    description: "Idea-to-draft and 1-to-5 repurposer skills, plus a content calendar (CSV → Sheets)." },
-  { folder: "04-launch-kit", when: "Startup · AI Infra", include: software,
-    description: "Launch narrative worksheet and the announcement rewrite skill." },
-  { folder: "05-customers", when: "Always", include: always,
-    description: "Newsletter + proof template and a customer proof log (CSV → Sheets)." },
-  { folder: "06-trend-radar", when: "Builder Kit", include: builder,
-    description: "Python collector + classifier, config.example.yaml. Deterministic keyword scoring." },
-  { folder: "07-guardrails", when: "Always", include: always,
-    description: "One-page AI use policy and the human-in-the-loop approval checklist." },
-  { folder: "08-ai-infra", when: "AI Infra", include: infra,
-    description: "Benchmark claim checker, technical launch, quickstart review and Hugging Face audit skills, a Hugging Face playbook, benchmark card, technical comparison template, and one launch worked start to finish." },
-  { folder: "08-research-lab", when: "Research Lab", include: lab,
-    description: "Research scout, claims ledger, paper explainer and model release skills, research agenda, evaluation template, release checklist, and one paper worked from abstract to public post." },
-  { folder: "builder-kit", when: "Builder Kit", include: builder,
-    description: "Repo README, .env.example, and a weekly GitHub Action that opens a review PR with the trend digest and site audit. AI kits add a second scheduled Action." },
+  { folder: "01-foundation", when: "Always", include: always,
+    description: "Who you're for, how you sound, and the rules AI has to follow. Every skill depends on it." },
+  { folder: "02-proof", when: "Always · files vary", include: always,
+    description: "What you can truthfully say, and the evidence behind it." },
+  { folder: "03-get-found", when: "Always · files vary", include: always,
+    description: "Being found, quoted accurately and usable by search engines, AI answers and AI agents." },
+  { folder: "04-content", when: "Always · files vary", include: always,
+    description: "Turning ideas, transcripts and research into posts, newsletters and a calendar." },
+  { folder: "05-launch", when: "Startups · AI", include: claims,
+    description: "Announcements people can evaluate and act on." },
+  { folder: "06-signals", when: "Series A–C · AI", include: signals,
+    description: "Finding the conversations, questions and gaps worth your time each day." },
+  { folder: "07-growth", when: "Series A–C · AI Infra", include: growth,
+    description: "What marketing has to prove at Series A, B and C: customer evidence, plan, experiments, board and team." },
+  { folder: "automation", when: "Builder Kit", include: builder,
+    description: "Python tools with no AI calls. `kit.py` sets everything up and checks it." },
+  { folder: "root", topLevel: true, when: "Builder Kit", include: builder,
+    description: "Repo files: README, instructions for coding agents, and GitHub workflows that are ready to run." },
 ];
 
 export interface FileRule {
+  /** A file, or a folder ending in "/". The most specific rule wins. */
   path: string;
-  /** Ship under this path instead, so each audience's preset lands where the docs and scripts expect it. */
+  /** Ship under this path instead, so each audience's version lands where the docs and scripts expect it. */
   as?: string;
   when: string;
   include: Rule;
 }
 
 /**
- * File-level rules inside an included folder. A file listed here ships only when its
- * rule passes; any file not listed ships whenever its folder does.
+ * Rules inside an included folder. A file with a rule ships only when it passes;
+ * any file without one ships whenever its folder does.
  */
 export const FILE_RULES: FileRule[] = [
-  { path: "02-get-found/gbp-ai-search-checklist.md", when: "Local / Service", include: local },
-  { path: "02-get-found/review-request-scripts.md", when: "Local / Service", include: local },
-  { path: "02-get-found/schema-local-business.json", when: "Local / Service", include: local },
-  { path: "02-get-found/startup-aeo-ax-playbook.md", when: "Startup · AI Infra", include: software },
-  { path: "02-get-found/comparison-page-template.md", when: "Startup · AI Infra", include: software },
-  { path: "02-get-found/schema-software-application.json", when: "Startup · AI Infra", include: software },
-  { path: "02-get-found/creator-entity-checklist.md", when: "Solo Creator", include: creator },
-  { path: "02-get-found/schema-person.json", when: "Solo Creator", include: creator },
-  { path: "02-get-found/lab-discoverability-checklist.md", when: "Research Lab", include: lab },
-  { path: "02-get-found/schema-research-article.json", when: "Research Lab", include: lab },
-  { path: "06-trend-radar/config.example.yaml", when: "Other business types", include: (a) => !infra(a) && !lab(a) },
-  { path: "06-trend-radar/config.ai-infra.yaml", as: "06-trend-radar/config.example.yaml", when: "AI Infra", include: infra },
-  { path: "06-trend-radar/config.research-lab.yaml", as: "06-trend-radar/config.example.yaml", when: "Research Lab", include: lab },
-  { path: "08-ai-infra/hf-audit.py", when: "AI Infra · Builder Kit", include: (a) => infra(a) && builder(a) },
-  { path: "builder-kit/.github/workflows/weekly-hf-audit.yml", when: "AI Infra · Builder Kit", include: infra },
-  { path: "08-research-lab/research-scout/README.md", when: "Research Lab · Builder Kit", include: (a) => lab(a) && builder(a) },
-  { path: "08-research-lab/research-scout/scout.py", when: "Research Lab · Builder Kit", include: (a) => lab(a) && builder(a) },
-  { path: "08-research-lab/research-scout/scout.example.yaml", when: "Research Lab · Builder Kit", include: (a) => lab(a) && builder(a) },
-  { path: "builder-kit/.github/workflows/daily-research-scout.yml", when: "Research Lab · Builder Kit", include: lab },
-  { path: "02-get-found/ax-site-audit.py", when: "Builder Kit", include: builder },
+  { path: "02-proof/claims-register.csv", when: "Startups · AI", include: claims },
+  { path: "02-proof/benchmark-card-template.md", when: "AI Infra", include: infra },
+  { path: "02-proof/benchmark-claim-skill.md", when: "AI Infra", include: infra },
+  { path: "02-proof/claims-ledger-skill.md", when: "Research Lab", include: lab },
+  { path: "02-proof/eval-reporting-template.md", when: "Research Lab", include: lab },
+  { path: "03-get-found/gbp-ai-search-checklist.md", when: "Local / Service", include: local },
+  { path: "03-get-found/review-request-scripts.md", when: "Local / Service", include: local },
+  { path: "03-get-found/schema-local-business.json", when: "Local / Service", include: local },
+  { path: "03-get-found/startup-aeo-ax-playbook.md", when: "Startups · AI Infra", include: software },
+  { path: "03-get-found/comparison-page-template.md", when: "Startups · AI Infra", include: software },
+  { path: "03-get-found/schema-software-application.json", when: "Startups · AI Infra", include: software },
+  { path: "03-get-found/technical-comparison-template.md", when: "AI Infra", include: infra },
+  { path: "03-get-found/hugging-face-playbook.md", when: "AI Infra", include: infra },
+  { path: "03-get-found/hugging-face-audit-skill.md", when: "AI Infra", include: infra },
+  { path: "03-get-found/creator-entity-checklist.md", when: "Solo Creator", include: creator },
+  { path: "03-get-found/schema-person.json", when: "Solo Creator", include: creator },
+  { path: "03-get-found/lab-discoverability-checklist.md", when: "Research Lab", include: lab },
+  { path: "03-get-found/schema-research-article.json", when: "Research Lab", include: lab },
+  { path: "04-content/paper-explainer-skill.md", when: "Research Lab", include: lab },
+  { path: "05-launch/launch-narrative-worksheet.md", when: "Startups · AI Infra", include: software },
+  { path: "05-launch/announcement-rewrite-skill.md", when: "Startups · AI Infra", include: software },
+  { path: "05-launch/funding-announcement-skill.md", when: "Startups · AI Infra", include: software },
+  { path: "05-launch/README.infra.md", as: "05-launch/README.md", when: "AI Infra", include: infra },
+  { path: "05-launch/example-infra/", as: "05-launch/example/", when: "AI Infra", include: infra },
+  { path: "05-launch/technical-launch-skill.md", when: "AI Infra", include: infra },
+  { path: "05-launch/quickstart-review-skill.md", when: "AI Infra", include: infra },
+  { path: "05-launch/README.lab.md", as: "05-launch/README.md", when: "Research Lab", include: lab },
+  { path: "05-launch/example-lab/", as: "05-launch/example/", when: "Research Lab", include: lab },
+  { path: "05-launch/model-release-skill.md", when: "Research Lab", include: lab },
+  { path: "05-launch/release-readiness-checklist.md", when: "Research Lab", include: lab },
+  { path: "06-signals/demand-scout-skill.md", when: "Series A–C · AI Infra", include: growth },
+  { path: "06-signals/research-agenda-template.md", when: "Research Lab", include: lab },
+  { path: "06-signals/research-scout-skill.md", when: "Research Lab", include: lab },
+  { path: "automation/claims-check.py", when: "Startups · AI", include: claims },
+  { path: "automation/plan-check.py", when: "Series A–C · AI Infra", include: growth },
+  { path: "automation/hf-audit.py", when: "AI Infra", include: infra },
+  { path: "automation/scout/", when: "Series A–C · AI", include: signals },
+  { path: "automation/scout/scout.scaleup.yaml", as: "automation/scout/scout.example.yaml", when: "Series A–C", include: is("scaleup") },
+  { path: "automation/scout/scout.infra.yaml", as: "automation/scout/scout.example.yaml", when: "AI Infra", include: infra },
+  { path: "automation/scout/scout.lab.yaml", as: "automation/scout/scout.example.yaml", when: "Research Lab", include: lab },
+  { path: "automation/trend-radar/config.example.yaml", when: "Other business types", include: (a) => !infra(a) && !lab(a) },
+  { path: "automation/trend-radar/config.ai-infra.yaml", as: "automation/trend-radar/config.example.yaml", when: "AI Infra", include: infra },
+  { path: "automation/trend-radar/config.research-lab.yaml", as: "automation/trend-radar/config.example.yaml", when: "Research Lab", include: lab },
+  { path: "root/drafts/", when: "Startups · AI", include: claims },
+  { path: "root/.github/workflows/claims-check.yml", when: "Startups · AI", include: claims },
+  { path: "root/.github/workflows/daily-scout.yml", when: "Series A–C · AI", include: signals },
+  { path: "root/.github/workflows/weekly-hf-audit.yml", when: "AI Infra", include: infra },
 ];
 
-const FILE_RULE_BY_PATH = new Map(FILE_RULES.map((r) => [r.path, r]));
+/** Most specific rule for a path: an exact match, else the longest matching folder. */
+function ruleFor(path: string): FileRule | undefined {
+  return FILE_RULES.filter((r) => r.path === path || (r.path.endsWith("/") && path.startsWith(r.path)))
+    .sort((x, y) => y.path.length - x.path.length)[0];
+}
 
 export function selectModules(answers: Partial<KitAnswers>): ModuleRule[] {
   return MODULES.filter((m) => m.include(answers));
@@ -119,13 +156,16 @@ export interface KitEntry {
 
 /** Which source file becomes which file in the zip, sorted by zip path. */
 export function buildEntries(answers: Partial<KitAnswers>, contentPaths: string[]): KitEntry[] {
-  const folders = selectedFolders(answers);
+  const modules = new Map(selectModules(answers).map((m) => [m.folder, m]));
   const entries: KitEntry[] = [];
   for (const source of contentPaths) {
-    if (isPartial(source) || !folders.has(source.split("/")[0])) continue;
-    const rule = FILE_RULE_BY_PATH.get(source);
+    const module = modules.get(source.split("/")[0]);
+    if (isPartial(source) || !module) continue;
+    const rule = ruleFor(source);
     if (rule && !rule.include(answers)) continue;
-    entries.push({ path: skillRefs(rule?.as ?? source, answers), source });
+    let path = rule?.as ? source.replace(rule.path, rule.as) : source;
+    if (module.topLevel) path = path.slice(module.folder.length + 1);
+    entries.push({ path: skillRefs(path, answers), source });
   }
   return [{ path: START_HERE, source: START_HERE }, ...entries.sort((a, b) => comparePaths(a.path, b.path))];
 }

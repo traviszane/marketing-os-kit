@@ -1,8 +1,11 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { COMBINATIONS, QUESTIONS, type KitAnswers } from "../src/lib/config";
 import { loadContent } from "../src/lib/content-index";
-import { buildManifest, comparePaths, FILE_RULES, zipFileName } from "../src/lib/manifest";
+import { buildEntries, buildManifest, comparePaths, FILE_RULES, zipFileName } from "../src/lib/manifest";
 import { applyConditionals, renderStartHere } from "../src/lib/start-here";
 import { toTreeLines } from "../src/lib/tree";
 import { assembleKit } from "../src/lib/zip";
@@ -11,124 +14,63 @@ const content = loadContent();
 const paths = Object.keys(content);
 
 // ---- Expected file groups, written out by hand (independent of the rules in manifest.ts) ----
-const BRAND = [
-  "01-brand-foundation/positioning-worksheet.md",
-  "01-brand-foundation/voice-guide.md",
-  "01-brand-foundation/voice-skill.md",
+const under = (dir: string, ...names: string[]) => names.map((n) => `${dir}/${n}`);
+const FOUNDATION = under("01-foundation", "ai-use-policy.md", "approval-checklist.md", "positioning-worksheet.md", "voice-guide.md", "voice-skill.md");
+const PROOF_ALL = ["02-proof/customer-proof-log.csv"];
+const CLAIMS = ["02-proof/claims-register.csv"];
+const GET_FOUND_CORE = under("03-get-found", "README.md", "aeo-answer-skill.md", "aeo-article-faq-template.md",
+  "ai-visibility-tracker.csv", "ax-readiness-checklist.md", "llms.txt.example");
+const GET_FOUND_LOCAL = under("03-get-found", "gbp-ai-search-checklist.md", "review-request-scripts.md", "schema-local-business.json");
+const GET_FOUND_SOFTWARE = under("03-get-found", "comparison-page-template.md", "schema-software-application.json", "startup-aeo-ax-playbook.md");
+const GET_FOUND_CREATOR = under("03-get-found", "creator-entity-checklist.md", "schema-person.json");
+const CONTENT = under("04-content", "content-calendar.csv", "idea-to-draft-skill.md", "newsletter-proof-template.md", "repurpose-skill.md");
+const LAUNCH = under("05-launch", "announcement-rewrite-skill.md", "funding-announcement-skill.md", "launch-narrative-worksheet.md");
+const GROWTH = under("07-growth", "README.md", "board-update-skill.md", "experiment-brief-template.md", "growth-plan.csv", "icp-evidence-skill.md",
+  "message-map-template.md", "stage-guide.md", "team-operating-system.md", "win-loss-skill.md",
+  "example/README.md", "example/decisions.md", "example/growth-plan.csv", "example/plan-check-result.md", "example/revised-plan.csv");
+const DEMAND = ["06-signals/demand-scout-skill.md"];
+const INFRA = [
+  ...under("02-proof", "benchmark-card-template.md", "benchmark-claim-skill.md"),
+  ...under("03-get-found", "hugging-face-audit-skill.md", "hugging-face-playbook.md", "technical-comparison-template.md"),
+  ...under("05-launch", "README.md", "quickstart-review-skill.md", "technical-launch-skill.md"),
+  ...under("05-launch/example", "1-raw-notes.md", "2-claims-check.md", "3-launch-post.md", "4-decisions.md", "README.md", "claims-register.csv", "rejected-draft.md"),
 ];
-const GET_FOUND_CORE = [
-  "02-get-found/README.md",
-  "02-get-found/aeo-answer-skill.md",
-  "02-get-found/aeo-article-faq-template.md",
-  "02-get-found/ai-visibility-tracker.csv",
-  "02-get-found/ax-readiness-checklist.md",
-  "02-get-found/llms.txt.example",
+const LAB = [
+  ...under("02-proof", "claims-ledger-skill.md", "eval-reporting-template.md"),
+  ...under("03-get-found", "lab-discoverability-checklist.md", "schema-research-article.json"),
+  "04-content/paper-explainer-skill.md",
+  ...under("05-launch", "README.md", "model-release-skill.md", "release-readiness-checklist.md"),
+  ...under("05-launch/example", "1-source.md", "2-claims-ledger.md", "3-public-post.md", "4-decisions.md", "README.md", "claims-register.csv", "rejected-draft.md"),
+  ...under("06-signals", "research-agenda-template.md", "research-scout-skill.md"),
 ];
-const GET_FOUND_LOCAL = [
-  "02-get-found/gbp-ai-search-checklist.md",
-  "02-get-found/review-request-scripts.md",
-  "02-get-found/schema-local-business.json",
+const BUILDER_ALL = [
+  ".env.example", ".github/workflows/weekly-digest.yml", ".gitignore", "AGENTS.md", "CLAUDE.md", "README.md",
+  ...under("automation", "kit.py", "requirements.txt", "site-audit.py"),
+  ...under("automation/trend-radar", "README.md", "classifier.py", "collector.py", "config.example.yaml"),
 ];
-const GET_FOUND_STARTUP = [
-  "02-get-found/comparison-page-template.md",
-  "02-get-found/schema-software-application.json",
-  "02-get-found/startup-aeo-ax-playbook.md",
-];
-const GET_FOUND_CREATOR = [
-  "02-get-found/creator-entity-checklist.md",
-  "02-get-found/schema-person.json",
-];
-const GET_FOUND_LAB = [
-  "02-get-found/lab-discoverability-checklist.md",
-  "02-get-found/schema-research-article.json",
-];
-const GET_FOUND_BUILDER = ["02-get-found/ax-site-audit.py"];
-const CONTENT_ENGINE = [
-  "03-content-engine/content-calendar.csv",
-  "03-content-engine/idea-to-draft-skill.md",
-  "03-content-engine/repurpose-skill.md",
-];
-const LAUNCH = [
-  "04-launch-kit/announcement-rewrite-skill.md",
-  "04-launch-kit/launch-narrative-worksheet.md",
-];
-const CUSTOMERS = [
-  "05-customers/customer-proof-log.csv",
-  "05-customers/newsletter-proof-template.md",
-];
-const TREND_RADAR = [
-  "06-trend-radar/README.md",
-  "06-trend-radar/classifier.py",
-  "06-trend-radar/collector.py",
-  "06-trend-radar/config.example.yaml",
-  "06-trend-radar/requirements.txt",
-];
-const GUARDRAILS = ["07-guardrails/ai-use-policy.md", "07-guardrails/approval-checklist.md"];
-const AI_INFRA = [
-  "08-ai-infra/README.md",
-  "08-ai-infra/benchmark-card-template.md",
-  "08-ai-infra/benchmark-claim-skill.md",
-  "08-ai-infra/example/1-raw-notes.md",
-  "08-ai-infra/example/2-claims-check.md",
-  "08-ai-infra/example/3-launch-post.md",
-  "08-ai-infra/example/4-decisions.md",
-  "08-ai-infra/example/README.md",
-  "08-ai-infra/hugging-face-audit-skill.md",
-  "08-ai-infra/hugging-face-playbook.md",
-  "08-ai-infra/quickstart-review-skill.md",
-  "08-ai-infra/technical-comparison-template.md",
-  "08-ai-infra/technical-launch-skill.md",
-];
-const RESEARCH_LAB = [
-  "08-research-lab/README.md",
-  "08-research-lab/claims-ledger-skill.md",
-  "08-research-lab/eval-reporting-template.md",
-  "08-research-lab/example/1-source.md",
-  "08-research-lab/example/2-claims-ledger.md",
-  "08-research-lab/example/3-public-post.md",
-  "08-research-lab/example/4-decisions.md",
-  "08-research-lab/example/README.md",
-  "08-research-lab/model-release-skill.md",
-  "08-research-lab/paper-explainer-skill.md",
-  "08-research-lab/release-readiness-checklist.md",
-  "08-research-lab/research-agenda-template.md",
-  "08-research-lab/research-scout-skill.md",
-];
-const AI_INFRA_BUILDER = ["08-ai-infra/hf-audit.py", "builder-kit/.github/workflows/weekly-hf-audit.yml"];
-const RESEARCH_LAB_BUILDER = [
-  "08-research-lab/research-scout/README.md",
-  "08-research-lab/research-scout/scout.example.yaml",
-  "08-research-lab/research-scout/scout.py",
-  "builder-kit/.github/workflows/daily-research-scout.yml",
-];
-const BUILDER = [
-  "builder-kit/.env.example",
-  "builder-kit/.github/workflows/weekly-digest.yml",
-  "builder-kit/README.md",
-];
+const BUILDER_CLAIMS = [".github/workflows/claims-check.yml", "automation/claims-check.py", "drafts/README.md"];
+const BUILDER_SCOUT = [".github/workflows/daily-scout.yml", ...under("automation/scout", "README.md", "scout.example.yaml", "scout.py")];
+const BUILDER_HF = [".github/workflows/weekly-hf-audit.yml", "automation/hf-audit.py"];
+
+const PER_AUDIENCE: Record<KitAnswers["business"], { always: string[]; builder: string[] }> = {
+  startup: { always: [...CLAIMS, ...GET_FOUND_SOFTWARE, ...LAUNCH], builder: BUILDER_CLAIMS },
+  scaleup: { always: [...CLAIMS, ...GET_FOUND_SOFTWARE, ...LAUNCH, ...GROWTH, ...DEMAND], builder: [...BUILDER_CLAIMS, ...BUILDER_SCOUT, "automation/plan-check.py"] },
+  infra: { always: [...CLAIMS, ...GET_FOUND_SOFTWARE, ...LAUNCH, ...GROWTH, ...DEMAND, ...INFRA],
+    builder: [...BUILDER_CLAIMS, ...BUILDER_SCOUT, ...BUILDER_HF, "automation/plan-check.py"] },
+  lab: { always: [...CLAIMS, ...LAB], builder: [...BUILDER_CLAIMS, ...BUILDER_SCOUT] },
+  creator: { always: GET_FOUND_CREATOR, builder: [] },
+  local: { always: GET_FOUND_LOCAL, builder: [] },
+};
 
 function expectedFor(a: KitAnswers): string[] {
-  const files = [
-    ...BRAND,
-    ...GET_FOUND_CORE,
-    ...(a.business === "local" ? GET_FOUND_LOCAL : []),
-    ...(a.business === "startup" || a.business === "infra" ? [...GET_FOUND_STARTUP, ...LAUNCH] : []),
-    ...(a.business === "creator" ? GET_FOUND_CREATOR : []),
-    ...(a.business === "infra" ? AI_INFRA : []),
-    ...(a.business === "lab" ? [...GET_FOUND_LAB, ...RESEARCH_LAB] : []),
-    ...(a.setup === "builder" ? [...GET_FOUND_BUILDER, ...TREND_RADAR, ...BUILDER] : []),
-    ...(a.setup === "builder" && a.business === "infra" ? AI_INFRA_BUILDER : []),
-    ...(a.setup === "builder" && a.business === "lab" ? RESEARCH_LAB_BUILDER : []),
-    ...CONTENT_ENGINE,
-    ...CUSTOMERS,
-    ...GUARDRAILS,
-  ];
+  const { always, builder } = PER_AUDIENCE[a.business];
+  const files = [...FOUNDATION, ...PROOF_ALL, ...GET_FOUND_CORE, ...CONTENT, ...always, ...(a.setup === "builder" ? [...BUILDER_ALL, ...builder] : [])];
   // Claude kits ship each skill as an installable folder.
   const shipped = a.ai === "claude" ? files.map((f) => f.replace(/-skill\.md$/, "-skill/SKILL.md")) : files;
   return ["START_HERE.md", ...shipped.sort(comparePaths)];
 }
 
-// Every one of the 5 × 2 × 3 × 3 = 90 answer combinations.
+// Every one of the 6 × 2 × 3 × 3 = 108 answer combinations.
 const ALL: KitAnswers[] = [];
 for (const business of QUESTIONS[0].options.map((o) => o.id))
   for (const setup of QUESTIONS[1].options.map((o) => o.id))
@@ -139,56 +81,44 @@ const name = (a: KitAnswers) => `${a.business}/${a.setup}/${a.ai}/${a.bottleneck
 const combos = ALL.map((a) => ({ name: name(a), answers: a }));
 
 describe("buildManifest", () => {
-  it("covers all 90 combinations", () => {
-    expect(ALL).toHaveLength(90);
-    expect(COMBINATIONS).toBe(90);
+  it("covers all 108 combinations", () => {
+    expect(ALL).toHaveLength(108);
+    expect(COMBINATIONS).toBe(108);
   });
 
   it.each(combos)("$name → exact file list", ({ answers }) => {
     expect(buildManifest(answers, paths)).toEqual(expectedFor(answers));
   });
 
-  // Two fully literal snapshots, so the expectedFor() helper itself is checked against plain data.
+  // A fully literal snapshot, so the expectedFor() helper itself is checked against plain data.
   it("literal: local / nocode", () => {
     expect(buildManifest({ business: "local", setup: "nocode", ai: "chatgpt", bottleneck: "getting-found" }, paths)).toEqual([
       "START_HERE.md",
-      ...BRAND,
-      "02-get-found/README.md",
-      "02-get-found/aeo-answer-skill.md",
-      "02-get-found/aeo-article-faq-template.md",
-      "02-get-found/ai-visibility-tracker.csv",
-      "02-get-found/ax-readiness-checklist.md",
-      "02-get-found/gbp-ai-search-checklist.md",
-      "02-get-found/llms.txt.example",
-      "02-get-found/review-request-scripts.md",
-      "02-get-found/schema-local-business.json",
-      ...CONTENT_ENGINE,
-      ...CUSTOMERS,
-      ...GUARDRAILS,
+      "01-foundation/ai-use-policy.md",
+      "01-foundation/approval-checklist.md",
+      "01-foundation/positioning-worksheet.md",
+      "01-foundation/voice-guide.md",
+      "01-foundation/voice-skill.md",
+      "02-proof/customer-proof-log.csv",
+      "03-get-found/README.md",
+      "03-get-found/aeo-answer-skill.md",
+      "03-get-found/aeo-article-faq-template.md",
+      "03-get-found/ai-visibility-tracker.csv",
+      "03-get-found/ax-readiness-checklist.md",
+      "03-get-found/gbp-ai-search-checklist.md",
+      "03-get-found/llms.txt.example",
+      "03-get-found/review-request-scripts.md",
+      "03-get-found/schema-local-business.json",
+      "04-content/content-calendar.csv",
+      "04-content/idea-to-draft-skill.md",
+      "04-content/newsletter-proof-template.md",
+      "04-content/repurpose-skill.md",
     ]);
   });
 
-  it("literal: startup / builder", () => {
-    expect(buildManifest({ business: "startup", setup: "builder", ai: "chatgpt", bottleneck: "product-launches" }, paths)).toEqual([
-      "START_HERE.md",
-      ...BRAND,
-      "02-get-found/README.md",
-      "02-get-found/aeo-answer-skill.md",
-      "02-get-found/aeo-article-faq-template.md",
-      "02-get-found/ai-visibility-tracker.csv",
-      "02-get-found/ax-readiness-checklist.md",
-      "02-get-found/ax-site-audit.py",
-      "02-get-found/comparison-page-template.md",
-      "02-get-found/llms.txt.example",
-      "02-get-found/schema-software-application.json",
-      "02-get-found/startup-aeo-ax-playbook.md",
-      ...CONTENT_ENGINE,
-      ...LAUNCH,
-      ...CUSTOMERS,
-      ...TREND_RADAR,
-      ...GUARDRAILS,
-      ...BUILDER,
-    ]);
+  it("every content file ships to someone", () => {
+    const shipped = new Set(ALL.flatMap((a) => buildEntries(a, paths).map((e) => e.source)));
+    expect(paths.filter((p) => !p.startsWith("_") && !shipped.has(p))).toEqual([]);
   });
 
   it.each([
@@ -203,12 +133,12 @@ describe("buildManifest", () => {
     for (const a of ALL) {
       const m = buildManifest(a, paths);
       for (const f of GET_FOUND_CORE) expect(m, name(a)).toContain(a.ai === "claude" ? f.replace(/-skill\.md$/, "-skill/SKILL.md") : f);
-      expect(m.filter((p) => /02-get-found\/schema-.*\.json$/.test(p)), name(a)).toHaveLength(1);
+      expect(m.filter((p) => /03-get-found\/schema-.*\.json$/.test(p)), name(a)).toHaveLength(1);
     }
   });
 
   it("every file rule points at a real content file", () => {
-    for (const r of FILE_RULES) expect(paths, r.path).toContain(r.path);
+    for (const r of FILE_RULES) expect(paths.some((p) => (r.path.endsWith("/") ? p.startsWith(r.path) : p === r.path)), r.path).toBe(true);
   });
 
   it("never ships build-time partials", () => {
@@ -235,8 +165,8 @@ describe("radar presets", () => {
     ["lab", "arXiv"],
   ] as const)("%s kits get one config.example.yaml with the right feeds", (business, marker) => {
     const kit = assembleKit({ business, setup: "builder", ai: "gemini", bottleneck: "getting-found" }, content);
-    const configs = kit.filter((f) => f.path.startsWith("06-trend-radar/config"));
-    expect(configs.map((f) => f.path)).toEqual(["06-trend-radar/config.example.yaml"]);
+    const configs = kit.filter((f) => f.path.startsWith("automation/trend-radar/config"));
+    expect(configs.map((f) => f.path)).toEqual(["automation/trend-radar/config.example.yaml"]);
     expect(configs[0].text).toContain(marker);
     expect(configs[0].text).not.toContain("example.com");
   });
@@ -288,7 +218,7 @@ describe("START_HERE.md", () => {
     expect(md).not.toMatch(/\{\{|\}\}/);
     expect(md).not.toMatch(/\n{3,}/);
     // Every bold "Day" step and every heading starts its own paragraph (no glued Markdown).
-    expect(md).not.toMatch(/[^\n]\n(\*\*Day|\*\*Every|\*\*Builder|## )/);
+    expect(md).not.toMatch(/[^\n]\n(\*\*Day|\*\*Every|\*\*Builder|\*\*This|\*\*From|\*\*Five|\*\*Weekly|## )/);
   });
 
   it("Getting Found plan is specific to each business type", () => {
@@ -298,6 +228,7 @@ describe("START_HERE.md", () => {
     expect(md("startup")).toContain("comparison-page-template.md");
     expect(md("creator")).toContain("creator-entity-checklist.md");
     expect(md("creator")).not.toContain("comparison-page-template.md");
+    expect(md("scaleup")).toContain("stage-guide.md");
     expect(md("infra")).toContain("technical-comparison-template.md");
     expect(md("lab")).toContain("lab-discoverability-checklist.md");
   });
@@ -329,8 +260,10 @@ describe("START_HERE.md", () => {
 
 describe("every shipped file only points to files that ship", () => {
   // Files people create themselves, or that live on their website rather than in the kit.
-  const EXTERNAL = new Set(["06-trend-radar/config.yaml", "config.yaml", "SKILL.md", "llms.txt", "llms-full.txt", "robots.txt", "sitemap.xml", "scout.yaml", "seen.json"]);
-  const PATH_REF = /`(?:\.\.\/)?((?:0\d-[\w-]+|builder-kit)\/[\w./-]+\.\w+)`/g;
+  const EXTERNAL = new Set(["automation/trend-radar/config.yaml", "automation/scout/scout.yaml", "config.yaml", "SKILL.md", "llms.txt", "llms-full.txt",
+    "robots.txt", "sitemap.xml", "scout.yaml", "digests/scout/seen.json"]);
+  const PATH_REF = /(?<![\w/.-])((?:0\d-[\w-]+|automation|drafts|\.github)\/[\w./-]+\.\w+)/g;
+  const FOLDER_REF = /`((?:0\d-[\w-]+|automation|drafts)\/(?:[\w-]+\/)*)`/g;
   const BARE_REF = /`([\w-][\w.-]*\.(?:md|csv|json|py|yaml|yml|txt|example))`/g;
 
   const SKILL_REF = /`(?:0\d-[\w-]+\/)?([\w-]+-skill\/SKILL\.md)`/g;
@@ -341,7 +274,8 @@ describe("every shipped file only points to files that ship", () => {
     const basenames = new Set(kit.map((f) => f.path.split("/").pop()!));
     const broken: string[] = [];
     for (const f of kit) {
-      for (const [, ref] of f.text.matchAll(PATH_REF)) if (!shipped.has(ref) && !EXTERNAL.has(ref)) broken.push(`${f.path} → ${ref}`);
+      for (const [, ref] of f.text.matchAll(PATH_REF)) if (!(f.path === "automation/kit.py" && ref.includes("claims-register")) && !shipped.has(ref) && !EXTERNAL.has(ref)) broken.push(`${f.path} → ${ref}`);
+      for (const [, ref] of f.text.matchAll(FOLDER_REF)) if (![...shipped].some((p) => p.startsWith(ref))) broken.push(`${f.path} → ${ref}`);
       for (const [, ref] of f.text.matchAll(BARE_REF)) if (!basenames.has(ref) && !EXTERNAL.has(ref)) broken.push(`${f.path} → ${ref}`);
     }
     for (const f of kit)
@@ -352,8 +286,11 @@ describe("every shipped file only points to files that ship", () => {
 });
 
 describe("kit file integrity", () => {
-  it("resolves every manifest file to non-empty text", () => {
-    for (const a of ALL) for (const f of assembleKit(a, content)) expect(f.text?.length, f.path).toBeGreaterThan(0);
+  it("resolves every manifest file to non-empty text with no template code left in it", () => {
+    for (const a of ALL) for (const f of assembleKit(a, content)) {
+      expect(f.text?.length, f.path).toBeGreaterThan(0);
+      expect(f.text, f.path).not.toMatch(/\{\{#if|\{\{\/if/);
+    }
   });
 
   it("ships clean UTF-8 text (no binary clipboard dumps)", () => {
@@ -390,7 +327,7 @@ yaml = types.ModuleType("yaml"); sys.modules["yaml"] = yaml
 d = types.ModuleType("defusedxml"); e = types.ModuleType("defusedxml.ElementTree"); e.fromstring = None
 sys.modules["defusedxml"] = d; sys.modules["defusedxml.ElementTree"] = e
 sys.dont_write_bytecode = True
-sys.path.insert(0, "content/06-trend-radar")
+sys.path.insert(0, "content/automation/trend-radar")
 from classifier import score_item
 title, kw = json.loads(sys.stdin.read())
 print(score_item({"title": title}, [{"name": "t", "weight": 1, "keywords": [kw]}])[0])`;
@@ -419,8 +356,8 @@ def load(path):
     spec = importlib.util.spec_from_file_location("m", path); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
 ${body}`]).toString().trim();
   const SCOUT = `
-s = load("content/08-research-lab/research-scout/scout.py")
-cfg = {"lab": {"mentions": ["Example Lab"]}, "gap_phrases": ["remains unclear"], "topics": [{"name": "T", "phrases": ["claim verification"], "must_include": ["language model"]}]}
+s = load("content/automation/scout/scout.py")
+cfg = {"you": {"mentions": ["Example Lab"]}, "gap_phrases": ["remains unclear"], "topics": [{"name": "T", "phrases": ["claim verification"], "must_include": ["language model"]}]}
 now = datetime.now(timezone.utc)
 def c(title, text, kind="paper"): return s.classify(s.item(kind, "arXiv", title, title, "https://x.org/1", text, now), cfg)
 `;
@@ -452,7 +389,7 @@ print(s.render([x], ["openalex"], "Lab", "2026-01-01", 10))`);
 
   it("Hugging Face audit finds gaps, and counts a thread as answered once anyone replies", () => {
     const out = JSON.parse(py(`
-h = load("content/08-ai-infra/hf-audit.py")
+h = load("content/automation/hf-audit.py")
 good = "---\\nlicense: mit\\n---\\n" + "word " * 200 + "\\n\`\`\`bash\\nrun\\n\`\`\`\\nLimitations: none tested. https://acme.dev/docs"
 print(json.dumps([
   h.card_gaps("models", {"cardData": {"license": "mit"}, "pipeline_tag": "x", "library_name": "y"}, good, "acme.dev"),
@@ -461,6 +398,91 @@ print(json.dumps([
 ]))`));
     expect(out).toEqual([[], ["no card", "no license", "no code to copy", "no limitations"], [1]]);
   });
+});
+
+describe("claims-check.py", () => {
+  const dir = mkdtempSync(join(tmpdir(), "claims-"));
+  const HEAD = "id,status,claim,conditions,must_say,evidence,owner,checked_on,expires_on\n";
+  const ROW = 'fast,approved,"Median latency fell from 400 ms to 100 ms, or 4x",8 GB card,Team plan,https://e.co,Ana,2026-01-01,2999-01-01\n';
+  const run = (draft: string, rows = ROW, env: Record<string, string> = {}) => {
+    writeFileSync(join(dir, "r.csv"), HEAD + rows);
+    writeFileSync(join(dir, "d.md"), draft);
+    const r = spawnSync("python3", ["content/automation/claims-check.py", join(dir, "d.md"), "--register", join(dir, "r.csv")],
+      { encoding: "utf8", env: { ...process.env, GITHUB_ACTIONS: "", ...env } });
+    return { ok: r.status === 0, out: r.stdout + r.stderr };
+  };
+
+  it.each([
+    ["an approved claim with its condition", "On the Team plan, latency fell to 100 ms."],
+    ["the same number written another way", "On the **Team plan** it is 4 times faster: 100 milliseconds."],
+    ["a condition split across lines", "On the Team\nplan, 100ms."],
+    ["numbers without a performance unit", "We shipped v2.4 on 4 March 2026 to 300 people. Step 3 is new."],
+    ["code, links and front matter", "---\ntitle: 9x\n---\n`9x` [a](https://e.co/9x)\n\n```\n9x fastest\n```\n"],
+    ["a waived line with a reason", "They claim 9x. <!-- claims-ok: quoting a competitor -->"],
+  ])("passes %s", (_n, draft) => expect(run(draft)).toMatchObject({ ok: true }));
+
+  it.each([
+    ["an unknown number", "On the Team plan it's 9x faster.", "not in the claims register"],
+    ["a missing condition", "Latency fell to 100 ms.", "without its condition(s): Team plan"],
+    ["a condition that's only in a comment", "Latency fell to 100 ms. <!-- Team plan -->", "without its condition"],
+    ["a different unit", "On the Team plan, 100 s.", "not in the claims register"],
+    ["a superlative", "The fastest option.", '"fastest"'],
+    ["money", "Saves $4 a month.", '"$4"'],
+    ["an open question", "It works on [CONFIRM FACT].", "CONFIRM FACT"],
+    ["a waiver with no reason", "It's 9x. <!-- claims-ok: -->", "needs a reason"],
+    ["a number after an unclosed code block opens and closes", "```\ncode\n```\n9x", '"9x"'],
+  ])("fails %s", (_n, draft, why) => {
+    const r = run(draft);
+    expect(r.ok).toBe(false);
+    expect(r.out).toContain(why);
+  });
+
+  it("stops trusting a claim that has expired, was retired or was never approved", () => {
+    const draft = "On the Team plan, 100 ms.";
+    expect(run(draft, ROW.replace("2999", "2020")).out).toContain("has expired");
+    expect(run(draft, ROW.replace("approved", "retired")).out).toContain("which is retired");
+    expect(run(draft, ROW.replace("approved", "draft")).out).toContain("which is draft");
+    expect(run(draft, ROW.replace("2999-01-01", "soon")).ok).toBe(false);
+    expect(run(draft, ROW.replace("https://e.co", "")).out).toContain("evidence is empty");
+  });
+
+  it("can't be used to inject GitHub workflow commands", () => {
+    const r = run("::set-output name=x::y [CONFIRM FACT]\n%0A::error::9x", ROW, { GITHUB_ACTIONS: "true" });
+    for (const line of r.out.split("\n").filter((l) => l.startsWith("::"))) expect(line).toMatch(/^::(error|warning|notice) file=/);
+  });
+});
+
+describe("plan-check.py", () => {
+  const dir = mkdtempSync(join(tmpdir(), "plan-"));
+  const example = content["07-growth/example/growth-plan.csv"];
+  const run = (csv: string) => {
+    writeFileSync(join(dir, "p.csv"), csv);
+    const r = spawnSync("python3", ["content/automation/plan-check.py", join(dir, "p.csv")], { encoding: "utf8" });
+    return { code: r.status, out: r.stdout + r.stderr };
+  };
+
+  it("the saved example is the script's real output", () => {
+    const strip = (t: string) => t.replace(/^#+ /gm, "").trim();
+    expect(strip(content["07-growth/example/plan-check-result.md"])).toContain(strip(run(example).out));
+    expect(run(example).code).toBe(1);
+    expect(run(content["07-growth/example/revised-plan.csv"])).toMatchObject({ code: 0 });
+  });
+
+  it("does the arithmetic", () => {
+    // 100 days, 50-day cycle: half of 400 leads count. 200 x 50% x 50% x 1,000 = 50,000, plus 100,000 x 50% open.
+    const plan = { days_in_period: 100, new_arr_target: 100000, average_deal: 1000, win_rate: "50%", lead_to_opportunity: 0.5, sales_cycle_days: 50,
+      open_pipeline: "100000", planned_leads: 400, ramped_reps: 10, deals_per_rep: 100, sales_marketing_cost: 50000, gross_margin: 1 };
+    const csv = (p: object) => "input,plan,last_actual,what_it_means\n" + Object.entries(p).map(([k, v]) => `${k},${v},,`).join("\n") + "\n";
+    const r = run(csv(plan));
+    expect(r.out).toContain("closes about **100,000** of a **100,000** target (100%)");
+    expect(r.out).toContain("Payback: 6 months");
+    expect(run(csv({ ...plan, sales_cycle_days: 150 })).out).toContain("closes about **50,000**");
+    expect(run(csv({ ...plan, win_rate: 25 })).out).toContain("write 25% as 0.25");
+    expect(run(csv({ ...plan, average_deal: 0 })).out).toContain("more than zero");
+    expect(run(csv({ ...plan, win_rate: "nan" })).code).toBe(1);
+  });
+
+  it("asks for the blanks in the starter file", () => expect(run(content["07-growth/growth-plan.csv"]).out).toContain("fill in the plan column"));
 });
 
 describe("toTreeLines", () => {

@@ -3,7 +3,7 @@
  * manifest rules, zip file name, and START_HERE partial lookup.
  */
 
-export type BusinessType = "local" | "startup" | "creator" | "infra" | "lab";
+export type BusinessType = "local" | "startup" | "scaleup" | "creator" | "infra" | "lab";
 export type SetupType = "nocode" | "builder";
 export type AiTool = "claude" | "chatgpt" | "gemini";
 export type Bottleneck = "getting-found" | "consistent-content" | "product-launches";
@@ -32,13 +32,14 @@ export const QUESTIONS = [
   {
     key: "business",
     number: "01",
-    title: "What kind of business is this for?",
+    title: "Who is this kit for?",
     options: [
-      { id: "local", label: "Local / Service Business", hint: "Adds Google Business Profile + agent-ready listings, review scripts, LocalBusiness schema." },
-      { id: "startup", label: "Startup / Tech", hint: "Adds the launch kit, comparison pages, and agent-ready docs + pricing playbook." },
-      { id: "creator", label: "Solo Creator", hint: "Adds an entity + citation checklist and Person schema so AI tools cite you." },
-      { id: "infra", label: "AI Infra / Dev Tools", hint: "Adds benchmark claim checks, technical launches, a Hugging Face audit and strategy, and a worked example." },
-      { id: "lab", label: "AI Research Lab", hint: "Adds a research scout for new papers and gaps, a claims ledger, model releases, and a worked example." },
+      { id: "startup", label: "Early Startup", hint: "Pre-seed and seed. Launch kit, comparison pages, agent-ready docs, and a claims register." },
+      { id: "scaleup", label: "Series A–C Startup", hint: "Adds customer evidence, a plan check, board updates, win-loss interviews and team review lanes." },
+      { id: "infra", label: "AI Infra / Dev Tools", hint: "Everything in Series A–C, plus benchmark claims, technical launches and a Hugging Face audit." },
+      { id: "lab", label: "AI Research Lab", hint: "Research scout for new papers and gaps, claims ledger, paper explainers and model releases." },
+      { id: "creator", label: "Solo Creator", hint: "An entity and citation checklist, plus Person schema, so AI tools cite you." },
+      { id: "local", label: "Local / Service Business", hint: "Google Business Profile and agent-ready listings, review scripts, LocalBusiness schema." },
     ],
   },
   {
@@ -47,7 +48,7 @@ export const QUESTIONS = [
     title: "How technical do you want it?",
     options: [
       { id: "nocode", label: "No-Code Kit", hint: "Docs / Sheets + AI skills. Nothing to install." },
-      { id: "builder", label: "Builder Kit", hint: "Adds a GitHub repo: Python trend radar, AX site audit, weekly Action." },
+      { id: "builder", label: "Builder Kit", hint: "A ready-to-push GitHub repo: Python tools, scheduled reports, and checks on pull requests." },
     ],
   },
   {

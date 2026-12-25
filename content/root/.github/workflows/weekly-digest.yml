@@ -2,8 +2,6 @@
 # Collects and scores items deterministically (plus an optional AX/AEO site audit),
 # then opens a PR with the DRAFT reports.
 # Merging the PR is the human approval step. This workflow never publishes anything.
-#
-# Move this file to /.github/workflows/ at your repo root before enabling Actions.
 
 name: Weekly Trend Digest
 

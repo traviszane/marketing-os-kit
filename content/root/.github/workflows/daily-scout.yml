@@ -1,11 +1,9 @@
-# Daily Research Scout
-# Looks for new papers, artifacts and conversations near your lab's work,
+# Daily Scout
+# Looks for new papers, artifacts and conversations and problems near your work,
 # then opens an issue when there is something new. It never contacts anyone.
-# Use a private repo: the issues show what your lab is watching.
-#
-# Move this file to /.github/workflows/ at your repo root before enabling Actions.
+# Use a private repo: the issues show what you are watching.
 
-name: Daily Research Scout
+name: Daily Scout
 
 on:
   schedule:
@@ -44,8 +42,8 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: digests/scout/seen.json
-          key: research-scout-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: research-scout-
+          key: daily-scout-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: daily-scout-
 
       - name: Install dependencies
         run: pip install -r automation/requirements.txt
@@ -53,6 +51,7 @@ jobs:
       - name: Scout
         id: scout
         env:
+          GITHUB_TOKEN: ${{ github.token }} # only raises the limit for searching public issues
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
         run: python automation/scout/scout.py
 
@@ -63,5 +62,5 @@ jobs:
           GH_REPO: ${{ github.repository }}
           REPORT: ${{ steps.scout.outputs.report }}
         run: |
-          gh label create research-scout --description "Daily research scout report" --force
-          gh issue create --title "Research scout $(date -u +%F)" --label research-scout --body-file "$REPORT"
+          gh label create daily-scout --description "Daily scout report" --force
+          gh issue create --title "Daily scout $(date -u +%F)" --label daily-scout --body-file "$REPORT"

@@ -14,7 +14,7 @@ Goal: when someone asks Google, ChatGPT, Perplexity, Claude, or Gemini a questio
 **Day 5 — Ask for two reviews.** Use `03-get-found/review-request-scripts.md` with two recent happy customers. Reviews that name the specific service are how AI engines learn what you're good at.
 {{/if}}
 
-{{#if business:startup|infra}}
+{{#if business:startup|scaleup|infra}}
 **Day 3 — Make buying agent-ready (40 min).** Work through sections 2–3 of `03-get-found/startup-aeo-ax-playbook.md`: pricing in plain text, stable URLs for pricing/docs/security/changelog, docs readable without login. Add `03-get-found/schema-software-application.json` to your product page.
 
 **Day 4 — Write your comparison page (60 min).** Pick the competitor buyers mention most. Draft "[You] vs [Them]" with `03-get-found/comparison-page-template.md` and `03-get-found/aeo-answer-skill.md`. Fair beats flattering; engines and buyers both discount one-sided pages.
@@ -46,20 +46,8 @@ Goal: when someone asks Google, ChatGPT, Perplexity, Claude, or Gemini a questio
 **Next (60 min):** many developers will find you through a model, not a search. Work through sections 1 and 2 of `03-get-found/hugging-face-playbook.md`.
 {{/if}}
 
-{{#if business:infra&setup:builder}}
-**Builder bonus: weekly Hugging Face audit.** Run `python automation/hf-audit.py your-org --domain yourdomain.com`, then give the report to `03-get-found/hugging-face-audit-skill.md`. To run it every Monday, set the `HF_ORG` repository variable. Setup notes are at the top of `.github/workflows/weekly-hf-audit.yml`.
-{{/if}}
-
-{{#if business:lab&setup:builder}}
-**Builder bonus: daily research scout.** It searches arXiv, OpenAlex, Hugging Face and Hacker News every morning for new work, conversations and possible gaps near your research, and opens an issue when it finds something. Follow `automation/scout/README.md` (about 20 minutes).
-{{/if}}
-
-{{#if business:lab}}
-**Every day after (5 min):** fill in `06-signals/research-agenda-template.md` once, then use `06-signals/research-scout-skill.md` to pick at most five things worth acting on. It drafts replies; a person sends them.
-{{/if}}
-
 {{#if setup:builder}}
-**Builder bonus:** run `python automation/site-audit.py https://yourdomain.com /pricing /about` and fix every FAIL. Set the `AX_AUDIT_URL` repository variable so the weekly PR re-checks it (`README.md`).
+**Builder bonus:** run `python automation/site-audit.py https://yourdomain.com /pricing /about` and fix every FAIL. Set the `AX_AUDIT_URL` repository variable so the weekly pull request re-checks it (`README.md`).
 {{/if}}
 
 {{#if !setup:builder}}

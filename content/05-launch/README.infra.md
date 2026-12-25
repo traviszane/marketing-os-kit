@@ -1,20 +1,19 @@
-# 08 — AI Infra Kit
+# 05: Launch (AI Infrastructure)
 
 For companies selling to people who build with AI: inference, training, vector and data infrastructure, orchestration, evaluation, observability, developer tools.
 
 Your buyers check claims. They rerun your benchmark, read the docs before the homepage, and ask in public when a number looks off. So this kit spends its effort on claims that hold up and a first run that works, more than on clever copy.
 
-## What's here
-| File | Use it when |
+## What to use, in order
+| Step | File |
 | --- | --- |
-| `benchmark-claim-skill.md` | You have a performance or cost number and want to publish it. Run this **before** writing anything. |
-| `benchmark-card-template.md` | You run a benchmark. Fill it in the same day, while you still know the settings. |
-| `technical-launch-skill.md` | You're announcing a release to engineers. |
-| `quickstart-review-skill.md` | Before every launch, and whenever signups don't reach a first successful call. |
-| `technical-comparison-template.md` | Buyers keep asking how you differ from a competitor, or from building it themselves. |
-| `hugging-face-playbook.md` | You want developers to find you through the models they run. |
-| `hugging-face-audit-skill.md` | You need a ranked list of what to fix on your Hugging Face pages. The Builder Kit also has a script that collects the facts weekly. |
-| `example/` | You want to see the whole thing done once, from messy changelog to finished post. Start here. |
+| See one launch done from start to finish | `05-launch/example/` |
+| Record the benchmark the day you run it | `02-proof/benchmark-card-template.md` |
+| Check the claims before writing anything | `02-proof/benchmark-claim-skill.md` |
+| Save the claims that survive, with their conditions | `02-proof/claims-register.csv` |
+| Write the launch | `05-launch/technical-launch-skill.md` |
+| Test the first run | `05-launch/quickstart-review-skill.md` |
+| Announce a funding round | `05-launch/funding-announcement-skill.md` |
 
 ## The order that works
 1. Fill in the benchmark card.

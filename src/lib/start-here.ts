@@ -36,6 +36,8 @@ export const partialPaths = (a: Pick<KitAnswers, "ai" | "bottleneck">) => ({
   ai: `_start-here/ai-tools/setup-${a.ai}.md`,
   bottleneck: `_start-here/bottlenecks/${a.bottleneck}.md`,
   aeoAx: "_start-here/aeo-ax.md",
+  quickLook: "_start-here/quick-look.md",
+  keepRunning: "_start-here/keep-running.md",
 });
 
 export function renderStartHere(answers: KitAnswers, content: Record<string, string>): string {
@@ -47,8 +49,9 @@ export function renderStartHere(answers: KitAnswers, content: Record<string, str
     return applyConditionals(text, folders, answers).trim();
   };
 
+  const quickLook = read(paths.quickLook);
   const modules = selectModules(answers)
-    .map((m) => `- **\`${m.folder}/\`** — ${m.description}`)
+    .map((m) => `- **${m.topLevel ? "Top level" : `\`${m.folder}/\``}:** ${m.description}`)
     .join("\n");
 
   const doc = [
@@ -56,21 +59,24 @@ export function renderStartHere(answers: KitAnswers, content: Record<string, str
     "",
     `Built for: **${labelFor("business", answers.business)}** · **${labelFor("setup", answers.setup)}** · **${labelFor("ai", answers.ai)}** · bottleneck: **${labelFor("bottleneck", answers.bottleneck)}**`,
     "",
-    "Read this file top to bottom once. Setup takes about 30 minutes; after that the system runs on roughly 20 minutes a week.",
+    "Setup takes about 30 minutes. After that the system runs on roughly 20 minutes a week.",
     "",
+    ...(quickLook ? [quickLook, ""] : []),
     read(paths.ai),
     "",
     read(paths.bottleneck),
     "",
     // The Getting Found plan already covers the AEO + AX baseline in depth.
     ...(answers.bottleneck === "getting-found" ? [] : [read(paths.aeoAx), ""]),
+    read(paths.keepRunning),
+    "",
     "## What's in your kit",
     "",
     modules,
     "",
     "## The three rules",
     "",
-    "1. **AI drafts. You approve.** Nothing goes out without a human pass through `07-guardrails/approval-checklist.md`.",
+    "1. **AI drafts. You approve.** Nothing goes out without a human pass through `01-foundation/approval-checklist.md`.",
     "2. **Never invent facts.** Missing price, date, or claim? The draft says `[CONFIRM FACT]` until you fill it.",
     "3. **Markdown is the source of truth.** Edit the files in this kit, then re-upload. Your AI tool is a reader, not the archive.",
     "",

@@ -22,19 +22,7 @@ Goal: one 20-minute weekly habit that produces five pieces of content, all of wh
 **Where your best raw material is:** reading groups, negative results, and the question everyone asks after a talk. Record the researcher, and check each claim with `02-proof/claims-ledger-skill.md` before it ships.
 {{/if}}
 
-{{#if business:infra&setup:builder}}
-**Builder bonus: weekly Hugging Face audit.** Run `python automation/hf-audit.py your-org --domain yourdomain.com`, then give the report to `03-get-found/hugging-face-audit-skill.md`. To run it every Monday, set the `HF_ORG` repository variable. Setup notes are at the top of `.github/workflows/weekly-hf-audit.yml`.
-{{/if}}
-
-{{#if business:lab&setup:builder}}
-**Builder bonus: daily research scout.** It searches arXiv, OpenAlex, Hugging Face and Hacker News every morning for new work, conversations and possible gaps near your research, and opens an issue when it finds something. Follow `automation/scout/README.md` (about 20 minutes).
-{{/if}}
-
-{{#if business:lab}}
-**Every day after (5 min):** fill in `06-signals/research-agenda-template.md` once, then use `06-signals/research-scout-skill.md` to pick at most five things worth acting on. It drafts replies; a person sends them.
-{{/if}}
-
-{{#if automation/trend-radar}}
+{{#if setup:builder}}
 **Builder bonus:** once the Trend Radar runs weekly (`README.md`), its draft digest becomes your Monday idea list.
 {{/if}}
 

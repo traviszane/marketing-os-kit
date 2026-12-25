@@ -17,3 +17,8 @@ Complete `01-foundation/positioning-worksheet.md` and `01-foundation/voice-guide
 
 ### 3. Using skills
 Call skills by file name in your prompt. If you want one Gem per job, make a second Gem whose instructions are a single skill file (e.g. a "Repurposer" Gem).
+
+{{#if setup:builder}}
+### 4. Set up the repo
+Run `python -m pip install -r automation/requirements.txt`, then `python automation/kit.py setup`. `README.md` covers the rest. Coding assistants that read `AGENTS.md` get the kit's rules automatically.
+{{/if}}

@@ -30,7 +30,7 @@ Goal: your next launch reads like a clear story about a real problem, not a chan
 **Day 5 — Final checks, then publish.** Run `05-launch/release-readiness-checklist.md`. Publish the paper, post, code and artifacts together where you can, then give the paper its own page with `03-get-found/lab-discoverability-checklist.md`.
 {{/if}}
 
-{{#if business:startup}}
+{{#if business:startup|scaleup}}
 **Day 1 — Fill the worksheet (20 min).** Pick your next feature, release, or offer. Complete `05-launch/launch-narrative-worksheet.md`. If you can't fill in "Before vs. After," the launch isn't ready to announce.
 
 **Day 2 — Dump the raw notes (10 min).** Paste the changelog, spec, or Slack thread into your AI tool with `05-launch/announcement-rewrite-skill.md`. You'll get a social post, a customer email, and a site blurb.
@@ -52,16 +52,4 @@ Goal: your next launch reads like a clear story about a real problem, not a chan
 **Day 4 — Repurpose (15 min).** Run the approved draft through `04-content/repurpose-skill.md` for a post, a newsletter note, and a direct message to warm customers.
 
 **Day 5 — Launch, make it findable, and log.** Send the newsletter with `04-content/newsletter-proof-template.md`. Give the launch its own page with a short FAQ ("what is it, who is it for, what does it cost") drafted with `03-get-found/aeo-answer-skill.md`, and link it from your `llms.txt`. Log every reply.
-{{/if}}
-
-{{#if business:infra&setup:builder}}
-**Builder bonus: weekly Hugging Face audit.** Run `python automation/hf-audit.py your-org --domain yourdomain.com`, then give the report to `03-get-found/hugging-face-audit-skill.md`. To run it every Monday, set the `HF_ORG` repository variable. Setup notes are at the top of `.github/workflows/weekly-hf-audit.yml`.
-{{/if}}
-
-{{#if business:lab&setup:builder}}
-**Builder bonus: daily research scout.** It searches arXiv, OpenAlex, Hugging Face and Hacker News every morning for new work, conversations and possible gaps near your research, and opens an issue when it finds something. Follow `automation/scout/README.md` (about 20 minutes).
-{{/if}}
-
-{{#if business:lab}}
-**Every day after (5 min):** fill in `06-signals/research-agenda-template.md` once, then use `06-signals/research-scout-skill.md` to pick at most five things worth acting on. It drafts replies; a person sends them.
 {{/if}}

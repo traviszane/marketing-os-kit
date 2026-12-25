@@ -2,8 +2,7 @@
 # Checks your organization's public Hugging Face pages and opens an issue with the report.
 # It reads public data only and never changes anything on Hugging Face.
 #
-# Move this file to /.github/workflows/ at your repo root before enabling Actions. Then set repository
-# variables (Settings → Secrets and variables → Actions → Variables):
+# To turn it on, set repository variables (Settings → Secrets and variables → Actions → Variables):
 #   HF_ORG      required, e.g. your-org
 #   HF_DOMAIN   optional, e.g. yourdomain.com
 #   HF_LIBRARY  optional, your library's tag on the Hub

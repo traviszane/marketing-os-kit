@@ -145,7 +145,7 @@ describe("this repo's CI", () => {
 });
 
 describe("downloadable kit", () => {
-  const workflows = walk("content/builder-kit/.github/workflows");
+  const workflows = walk("content/root/.github/workflows");
 
   it.each(workflows)("%s pins every Action to a full commit SHA", (f) => {
     const uses = [...read(f).matchAll(/uses:\s*(\S+)/g)].map((m) => m[1]);
@@ -159,31 +159,43 @@ describe("downloadable kit", () => {
   });
 
   it("the AI kit workflows can only read code and open issues", () => {
-    for (const n of ["daily-research-scout", "weekly-hf-audit"]) {
-      const wf = read(`content/builder-kit/.github/workflows/${n}.yml`);
+    for (const n of ["daily-scout", "weekly-hf-audit"]) {
+      const wf = read(`content/root/.github/workflows/${n}.yml`);
       expect(wf).toMatch(/permissions:\n  contents: read\n  issues: write\n\n/);
       expect(wf).toContain("persist-credentials: false");
     }
   });
 
+  it("the claims check workflow can only read", () => {
+    const wf = read("content/root/.github/workflows/claims-check.yml");
+    expect(wf).toMatch(/permissions:\n  contents: read\n\n/);
+    expect(wf).not.toMatch(/pull_request_target|secrets\./);
+  });
+
+  it("the scout's GitHub token goes only to GitHub, and never follows a redirect", () => {
+    const src = read("content/automation/scout/scout.py");
+    expect(src).toMatch(/add_unredirected_header\("Authorization"/);
+    expect(src.match(/, token\)/g)).toHaveLength(2); // get_json passing it on, and the api.github.com call
+  });
+
   it("the AI kit scripts cap response sizes and send nothing but GET requests", () => {
-    for (const f of ["content/08-research-lab/research-scout/scout.py", "content/08-ai-infra/hf-audit.py"]) {
+    for (const f of ["content/automation/scout/scout.py", "content/automation/hf-audit.py"]) {
       expect(read(f)).toMatch(/resp\.read\(MAX_\w+ \+ 1\)/);
       expect(read(f)).not.toMatch(/method=|data=|subprocess|os\.system|eval\(/);
     }
   });
 
   it("Python scripts only fetch http(s) URLs and parse feeds with defusedxml", () => {
-    const collector = read("content/06-trend-radar/collector.py");
-    const audit = read("content/02-get-found/ax-site-audit.py");
+    const collector = read("content/automation/trend-radar/collector.py");
+    const audit = read("content/automation/site-audit.py");
     for (const src of [collector, audit]) expect(src).toMatch(/scheme not in \("http", "https"\)/);
     expect(collector).toMatch(/from defusedxml\.ElementTree import fromstring/);
     expect(collector).not.toMatch(/ET\.fromstring\(/);
-    expect(read("content/06-trend-radar/requirements.txt")).toMatch(/^defusedxml/m);
+    expect(read("content/automation/requirements.txt")).toMatch(/^defusedxml/m);
   });
 
   it("classifier escapes third-party feed text in the digest", () => {
-    expect(read("content/06-trend-radar/classifier.py")).toMatch(/md_text\(item\['title'\]\)/);
+    expect(read("content/automation/trend-radar/classifier.py")).toMatch(/md_text\(item\['title'\]\)/);
   });
 
   it("CSV templates can't run spreadsheet formulas", () => {

@@ -18,3 +18,8 @@ Complete `01-foundation/positioning-worksheet.md` and `01-foundation/voice-guide
 Custom GPTs don't load skills automatically. Call them by name: *"Run idea-to-draft-skill on these notes."* Because the skill files are in Knowledge, the GPT follows them.
 
 Prefer Projects? ChatGPT **Projects** work too: put the same files in project files and the voice skill in project instructions.
+
+{{#if setup:builder}}
+### 4. Set up the repo
+Run `python -m pip install -r automation/requirements.txt`, then `python automation/kit.py setup`. `README.md` covers the rest. Coding assistants that read `AGENTS.md` get the kit's rules automatically.
+{{/if}}

@@ -1,20 +1,19 @@
-# 08 — Research Lab Kit
+# 05: Launch (Research Lab)
 
 For AI research labs and research teams inside companies: papers, model and dataset releases, evaluations, and the public explanation of all three.
 
 A lab's reputation rests on whether its claims hold up after other people look closely. So this kit treats communication as part of the research: the claims are checked against the paper, the limits travel with the results, and the authors sign off.
 
-## What's here
-| File | Use it when |
+## What to use, in order
+| Step | File |
 | --- | --- |
-| `research-scout-skill.md` | Every day, to find new work, questions and gaps near your research. The Builder Kit also has a daily script that does the searching. |
-| `research-agenda-template.md` | Before your first scout. It tells the AI what counts as relevant. |
-| `claims-ledger-skill.md` | First, before anything goes public. Maps each public claim to the evidence in the paper. |
-| `paper-explainer-skill.md` | You're turning a paper into a post for people outside the subfield. |
-| `model-release-skill.md` | You're releasing a model, dataset or tool other people will use. |
-| `eval-reporting-template.md` | You're publishing evaluation results. |
-| `release-readiness-checklist.md` | The week before anything goes public. |
-| `example/` | You want to see a paper go from abstract to public post. Start here. |
+| See one paper done from start to finish | `05-launch/example/` |
+| Map each public claim to its evidence | `02-proof/claims-ledger-skill.md` |
+| Save the approved wording and its limits | `02-proof/claims-register.csv` |
+| Report the evaluations | `02-proof/eval-reporting-template.md` |
+| Explain a paper | `04-content/paper-explainer-skill.md` |
+| Release a model, dataset or tool | `05-launch/model-release-skill.md` |
+| Final checks | `05-launch/release-readiness-checklist.md` |
 
 ## The order that works for a release
 1. Build the claims ledger with an author.

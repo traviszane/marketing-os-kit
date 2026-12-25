@@ -1,4 +1,4 @@
-# 06 — Trend Radar
+# Trend Radar
 
 A small, boring, reliable pipeline: **feeds in → scored draft digest out → you decide.**
 
@@ -7,7 +7,6 @@ A small, boring, reliable pipeline: **feeds in → scored draft digest out → y
 | `config.example.yaml` | Your feeds, topics, keyword weights, and exclusions. Copy to `config.yaml`. |
 | `collector.py` | Fetches feeds, keeps the last N days, dedupes by URL. Writes `digests/items.json`. |
 | `classifier.py` | Scores items with keyword rules you can read. Writes `digests/YYYY-MM-DD-draft.md`. |
-| `requirements.txt` | Two dependencies: PyYAML (config) and defusedxml (safe feed parsing). |
 
 ## Why keyword rules instead of an LLM?
 Because you can debug them. When an item shows up, the digest tells you exactly which keywords put it there. If the radar is noisy, you change a weight in YAML—not a prompt.

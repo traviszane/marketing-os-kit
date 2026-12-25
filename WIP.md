@@ -9,7 +9,13 @@ automation (builder: trend-radar/, scout/, site-audit.py, hf-audit.py, claims-ch
 Audience variants: `README.infra.md`/`README.lab.md`, `example-infra/`/`example-lab/`, `scout.<audience>.yaml` ship under a common name.
 
 ## Steps
-1. [x] Move files, rewrite references  2. [x] claims-check.py, registers, rejected drafts
-3. [ ] 07-growth for Series A, B, C  4. [ ] scout for infra (GitHub issues source, demand-scout-skill)
-5. [ ] kit.py (setup, doctor), AGENTS.md, claims-check.yml  6. [ ] manifest.ts, config.ts, start-here, page, tests
-7. [ ] evals for new skills  8. [ ] smoke test: real zips, run every workflow step  9. [ ] docs, commit
+Done: file moves, claims-check.py, registers, rejected drafts, 07-growth + plan-check.py, scout for infra and scaleup (GitHub issues source),
+demand-scout-skill, funding-announcement-skill, kit.py, AGENTS.md, workflows, manifest/config/start-here/zip rules, tests rewritten (108 combinations).
+Left:
+1. Make the whole test suite pass (`bun run test`), then `bun run build` and `bun run verify:dist`.
+2. Page: assembly table and copy for the new folders ("root" shows as a folder, six Q1 options), a claims-check demo, a `?for=infra` link that preselects a kit,
+   and replace the "For hiring managers" label. Update public/llms.txt.
+3. Run scout.infra.yaml and scout.scaleup.yaml live (never run yet). Run kit.py setup/doctor in an unzipped kit (never run yet).
+4. Smoke test: build real zips for all six audiences, run every workflow `run:` step with a stubbed `gh`; add the offline part to CI.
+5. Evals for research-scout, hugging-face-audit, demand-scout, icp-evidence, win-loss, board-update, funding-announcement (include a prompt-injection case).
+6. Read each START_HERE as a new user. Update README, AGENTS, SPEC, evals docs. Delete this file. Commit. Ask before pushing or deploying.

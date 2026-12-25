@@ -13,7 +13,7 @@ Everything for both lives in `03-get-found/`. Start with `03-get-found/README.md
 3. Ask ChatGPT and Perplexity "best [your service] in [your area]" once a month and log it in `03-get-found/ai-visibility-tracker.csv`.
 {{/if}}
 
-{{#if business:startup|infra}}
+{{#if business:startup|scaleup|infra}}
 1. Put pricing, docs, and security facts on public pages in plain text (`03-get-found/startup-aeo-ax-playbook.md`, sections 2–3).
 2. Publish one fair comparison page for your most-mentioned competitor (`03-get-found/comparison-page-template.md`).
 3. Ask the engines "best [category] for [use case]" monthly and log it in `03-get-found/ai-visibility-tracker.csv`. Update `llms.txt` with every launch.

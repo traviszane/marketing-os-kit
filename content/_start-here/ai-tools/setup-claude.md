@@ -14,13 +14,14 @@ Every chat inside that project now starts with your positioning, voice, and rule
 Every folder in this kit that ends in `-skill` is a finished Claude Skill: a `SKILL.md` with its name and description already filled in. Nothing to rename.
 
 {{#if setup:builder}}
-**In Claude Code:** from the kit's root folder, copy them to where Claude Code looks for project skills:
+**In Claude Code:** from the kit's root folder, run:
 
 ```bash
-mkdir -p .claude/skills && cp -R 0*/*-skill .claude/skills/
+python -m pip install -r automation/requirements.txt
+python automation/kit.py setup
 ```
 
-Start a new session in the folder and ask for what you need. If you edit a skill later, run the command again.
+That installs the skills in `.claude/skills` and copies the example configs into place. Start a new session in the folder and ask for what you need. If you edit a skill later, run the command again.
 
 {{/if}}
 **In the Claude app:** zip one `-skill` folder at a time and upload it in Claude's skills settings. (Menu names shift; search the help center for "upload a skill" if you can't find it.)
