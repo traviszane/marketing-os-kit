@@ -1,4 +1,5 @@
 import { QUESTIONS, type KitAnswers } from "../lib/config";
+import { fromQuery, toQuery } from "../lib/share";
 import { buildManifest, zipBaseName, zipFileName } from "../lib/manifest";
 import { renderStartHere } from "../lib/start-here";
 import { toTreeLines } from "../lib/tree";
@@ -44,6 +45,12 @@ export function mount() {
     }
   } catch {}
 
+  // A shared link such as /?for=infra&setup=builder wins over saved answers.
+  const shared = fromQuery(location.search);
+  for (const input of form.querySelectorAll<HTMLInputElement>("input[type=radio]")) {
+    if (shared[input.name as keyof KitAnswers] === input.value) input.checked = true;
+  }
+
   function render() {
     const answers = readAnswers(form);
     const manifest = buildManifest(answers, paths);
@@ -75,11 +82,13 @@ export function mount() {
       $("tree-root").textContent = `${zipBaseName(answers as KitAnswers)}/`;
     }
 
+    $("share").hidden = !isComplete(answers);
     if (isComplete(answers)) {
       button.disabled = false;
       $("download-label").textContent = "Download my kit (.zip)";
       $("zip-name").textContent = zipFileName(answers);
       $("start-here").textContent = renderStartHere(answers, content);
+      $<HTMLAnchorElement>("share-link").href = `/${toQuery(answers)}#build`;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(answers)); } catch {}
     } else {
       button.disabled = true;

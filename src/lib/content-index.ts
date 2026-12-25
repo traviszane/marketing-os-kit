@@ -1,6 +1,6 @@
 /**
  * Build-time only (Node). Reads every template in /content — including dotfiles
- * like builder-kit/.env.example and builder-kit/.github/ — into { path: text }.
+ * like root/.env.example and root/.github/ — into { path: text }.
  * The result is embedded in the page as JSON so the browser can zip it offline.
  */
 

@@ -10,6 +10,7 @@
     "test": "vitest run",
     "deploy": "astro build && bun scripts/verify-dist.ts && wrangler deploy",
     "verify:dist": "bun scripts/verify-dist.ts",
+    "smoke": "bun scripts/smoke.ts",
     "evals": "bun evals/check.ts"
   },
   "dependencies": {

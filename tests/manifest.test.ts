@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -7,6 +7,7 @@ import { COMBINATIONS, QUESTIONS, type KitAnswers } from "../src/lib/config";
 import { loadContent } from "../src/lib/content-index";
 import { buildEntries, buildManifest, comparePaths, FILE_RULES, zipFileName } from "../src/lib/manifest";
 import { applyConditionals, renderStartHere } from "../src/lib/start-here";
+import { fromQuery, toQuery } from "../src/lib/share";
 import { toTreeLines } from "../src/lib/tree";
 import { assembleKit } from "../src/lib/zip";
 
@@ -373,6 +374,13 @@ print(json.dumps([hit["section"], hit["gap"], c("Claim verification in retail", 
     expect(py(`${SCOUT}\nprint(c("A thread", "Has anyone tried the Example Lab code?", "talk")["section"])`)).toBe("ours");
   });
 
+  it("scout ignores to-do issues and issue template text, but keeps someone who is stuck", () => {
+    const out = JSON.parse(py(`${SCOUT}
+def gh(body): return s.classify(s.item("talk", "GitHub issue in a/b", body, "language model claim verification", "https://x.org/1", s.issue_text(body), now, needs_gap=True), cfg)
+print(json.dumps([gh("Add it to the pipeline."), gh("## Checklist\\n- [x] I read what remains unclear\\n<!-- remains\\nunclear -->\\nAdd it."), gh("### Problem\\n**What remains unclear?**\\nWhy it stalls remains unclear.\\n## Notes")["gap"]]))`));
+    expect(out).toEqual([null, null, "Why it stalls remains unclear."]);
+  });
+
   it("scout treats a paper's versions and mirrors as one item", () => {
     expect(py(`${SCOUT}\nprint(s.arxiv_key("https://arxiv.org/abs/2612.28946v2") == s.arxiv_key("2612.28946"))`)).toBe("True");
   });
@@ -446,6 +454,13 @@ describe("claims-check.py", () => {
     expect(run(draft, ROW.replace("https://e.co", "")).out).toContain("evidence is empty");
   });
 
+  it("the output shown on the page is the script's real output", () => {
+    const r = spawnSync("python3", ["../../automation/claims-check.py", "--register", "claims-register.csv", "rejected-draft.md"],
+      { cwd: "content/05-launch/example-infra", encoding: "utf8", env: { ...process.env, GITHUB_ACTIONS: "" } });
+    expect(r.status).toBe(1);
+    expect(readFileSync("src/data/claims-check-output.txt", "utf8")).toBe(r.stdout);
+  });
+
   it("can't be used to inject GitHub workflow commands", () => {
     const r = run("::set-output name=x::y [CONFIRM FACT]\n%0A::error::9x", ROW, { GITHUB_ACTIONS: "true" });
     for (const line of r.out.split("\n").filter((l) => l.startsWith("::"))) expect(line).toMatch(/^::(error|warning|notice) file=/);
@@ -489,5 +504,14 @@ describe("toTreeLines", () => {
   it("renders directories before files with box-drawing prefixes", () => {
     const lines = toTreeLines(["START_HERE.md", "a/x.md", "a/b/y.md"]).map((l) => l.prefix + l.name);
     expect(lines).toEqual(["├── a/", "│   ├── b/", "│   │   └── y.md", "│   └── x.md", "└── START_HERE.md"]);
+  });
+});
+
+describe("shareable links", () => {
+  it("round-trips every answer and ignores anything unknown", () => {
+    const answers: KitAnswers = { business: "infra", setup: "builder", ai: "claude", bottleneck: "getting-found" };
+    expect(fromQuery(toQuery(answers))).toEqual(answers);
+    expect(fromQuery("?for=lab")).toEqual({ business: "lab" });
+    expect(fromQuery('?for="><script>&setup=__proto__&ai=&x=1')).toEqual({});
   });
 });

@@ -16,6 +16,7 @@ Needs [Bun](https://bun.sh).
 ```bash
 bun install
 bun run test       # the one test command: manifest, START_HERE and security tests (vitest)
+bun run smoke      # builds, unzips and uses every kit; --online also runs its workflows live
 bun run dev        # http://localhost:4321
 bun run build      # static output in dist/
 ```
@@ -27,15 +28,20 @@ Cloudflare. Only run it when the owner asks.
 
 | Path | What it holds |
 |---|---|
-| `content/` | Single source of truth for the zip. Folders map 1:1 to folders in the zip. `_`-prefixed folders (`_start-here/`) are build-time partials and never ship. |
+| `content/` | Single source of truth for the zip. Folders are jobs and keep their names in the zip, except `root/`, which ships at the top level. `_`-prefixed folders (`_start-here/`) are build-time partials and never ship. |
 | `src/lib/manifest.ts` | Assembly rules and the pure `buildManifest(answers, paths)`. `MODULES` picks folders; `FILE_RULES` narrows files inside a shipped folder. |
 | `src/lib/start-here.ts` | Builds `START_HERE.md` from `content/_start-here/` partials (`{{#if ...}}` blocks; join conditions with `&`, no nesting). |
 | `src/lib/content-index.ts` | Reads `content/` (dotfiles included) at build time. |
 | `src/lib/zip.ts` | Zips the embedded content in the browser with lazy-loaded JSZip. |
 | `src/lib/config.ts` | The 4 questions and their answers. |
 | `src/pages/index.astro`, `src/scripts/app.ts`, `src/styles/` | The page. |
-| `content/08-ai-infra/`, `content/08-research-lab/` | The two AI kits, each with a fictional worked example in `example/`. Builder kits add `hf-audit.py` (AI Infra) or `research-scout/` (Research Lab), each with its own scheduled workflow in `content/builder-kit/.github/workflows/`. |
-| `evals/` | Skill evaluations: requests in `cases/`, checks in `cases.ts`, saved outputs, and `RESULTS.md`. `bun run evals` rescores them. |
+| `src/lib/share.ts` | Links that preselect answers (`/?for=infra`). |
+| `src/data/claims-check-output.txt` | Real tool output shown on the page. A test reruns the tool and compares. |
+| `content/01-foundation/` … `07-growth/` | The kit itself. Audience versions sit side by side (`README.infra.md`, `example-lab/`, `scout.scaleup.yaml`) and ship under one common name. |
+| `content/automation/` | Builder Kit Python: `kit.py`, `claims-check.py`, `plan-check.py`, `scout/`, `hf-audit.py`, `site-audit.py`, `trend-radar/`. |
+| `content/root/` | Builder Kit repo files: README, AGENTS.md, workflows, `.env.example`. |
+| `scripts/smoke.ts` | End-to-end test on real zips. |
+| `evals/` | Skill evaluations: requests in `cases/`, checks in `cases.ts`, saved outputs, and `RESULTS.md`. Cases without outputs are listed as not run. `bun run evals` rescores them. |
 | `tests/manifest.test.ts` | Pins the exact manifest for all answer combinations. |
 | `tests/security.test.ts` | Pins headers, the edge Worker's behavior, the deploy gate, pinned Action SHAs and the kit scripts' input handling. |
 | `public/_headers` | Security headers (HSTS, strict CSP with Trusted Types, COOP/COEP/CORP, `no-transform`) and caching. |
@@ -66,17 +72,23 @@ Cloudflare. Only run it when the owner asks.
 
 ## GitHub Actions
 
-- `test.yml`: `bun install`, `bun run test`, `bun run build` and `bun run verify:dist` on every push
+- `test.yml`: `bun install`, `bun run test`, `bun run smoke`, `bun run build` and `bun run verify:dist` on every push
   and pull request, with a read-only token.
 
-## Status (2026-12-21)
+## Status (2026-12-25)
 
-The AI Infra and Research Lab kits are live, along with the rewritten skills, the trend radar fixes,
-`evals/`, the Research Lab daily research scout and the AI Infra Hugging Face audit, playbook and
-skill. Both scripts were run against the live public APIs.
+Live: the version before the reorganization (`main` at e5b3fb5). On branch `kit-structure`, not pushed or
+deployed: folders organized by job, the Series A–C kit (`07-growth/`, plan check), the claims register and
+check, scouts for Series A–C and AI Infra, `kit.py`, shareable links and the "See it work" section.
 
-Not yet tested: any of the kit's GitHub Actions end to end, installing the skills in the Claude app,
-and evals for `research-scout-skill` and `hugging-face-audit-skill`.
+Tested: every kit's setup and tools on real zips, and every workflow's own `run:` steps against live
+sources with a stand-in for `gh`.
+
+Not yet tested: the workflows on GitHub itself, installing the skills in the Claude app, and evals for the
+seven skills listed under "Not run yet" in `evals/RESULTS.md`.
+
+GitHub's issue search ignores `OR` groups unless `advanced_search=true` is set, with no error. The scout
+depends on it to find people who are stuck instead of teams' own to-do lists.
 
 Two findings worth keeping: the Hub's `repoOwner.isParticipating` stays false when staff reply from
 personal accounts, so the audit counts replies instead; and an organization's profile page is a

@@ -37,6 +37,7 @@ The script makes no AI calls. To add daily triage, schedule a task in an AI tool
 ## Limits
 - It matches phrases, not meaning. Someone describing your problem in other words will be missed.
 - An "unsolved problem" is a sentence that sounds like one. Some are already solved.
+- From GitHub, it reports only issues where someone is stuck or asking for something. Most issues are a team's own to-do list.
 - GitHub search without a token is slow. In GitHub Actions a token is provided automatically.
 - OpenAlex shares a small free allowance between everyone on the same network. If it's often "not checked," get a free key and save it as a repository secret named `OPENALEX_API_KEY`.
 - GitHub pauses scheduled workflows in public repos with no activity for 60 days.

@@ -19,7 +19,7 @@ To run the scheduled jobs, push this folder to a **private** GitHub repo. The `.
 | --- | --- | --- | --- |
 | Mondays | `weekly-digest.yml` | A pull request with scored industry news, and a site audit | Variables `AX_AUDIT_URL`, `AX_AUDIT_PATHS` (e.g. `/pricing,/about`) |
 {{#if business:startup|scaleup|infra|lab}}
-| Every pull request that touches `drafts/` or `02-proof/`, and Mondays | `claims-check.yml` | A failed check when a claim has no evidence, has expired, or lost its conditions | Make it a required check |
+| Every pull request, and Mondays | `claims-check.yml` | A failed check when a claim has no evidence, has expired, or lost its conditions | Make it a required check |
 {{/if}}
 {{#if business:scaleup|infra|lab}}
 | Every morning | `daily-scout.yml` | An issue with new conversations and unsolved problems near your work | Edit `automation/scout/scout.yaml` first |

@@ -47,3 +47,12 @@ This project serves two goals:
 - AI Infra gets a Hugging Face playbook and audit skill. With `Builder Kit`, it also gets `hf-audit.py` and a weekly workflow.
 - Research Lab gets a research scout skill and research agenda. With `Builder Kit`, it also gets `research-scout/` and a daily workflow.
 - Those two workflows may only read code and open issues.
+
+## Addendum: kits organized by job (December 2026)
+This replaces the folder names and assembly rules above.
+- Folders are jobs, the same for everyone: `01-foundation`, `02-proof`, `03-get-found`, `04-content`, `05-launch`, `06-signals`, `07-growth`, plus `automation/` and repo files in the Builder Kit. Audiences change what's inside.
+- Q1 is "Who is this kit for?": Early Startup, Series A–C Startup, AI Infra / Dev Tools, AI Research Lab, Solo Creator, Local / Service Business.
+- `05-launch` ships to startups and AI companies, `06-signals` to Series A–C and AI companies, `07-growth` to Series A–C and AI Infra.
+- Public numbers live in `02-proof/claims-register.csv`. In the Builder Kit, `claims-check.py` fails pull requests that break it.
+- Growth plans are tested by `plan-check.py`. Page demos must show real tool output.
+- `src/lib/manifest.ts` is the exact, tested source of these rules.

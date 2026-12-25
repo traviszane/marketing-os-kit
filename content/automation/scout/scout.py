@@ -32,7 +32,7 @@ from collector import MAX_FEED_BYTES, gunzip, load_dotenv, parse_date, safe_from
 
 ATOM = "{http://www.w3.org/2005/Atom}"
 HF = "https://huggingface.co"
-USER_AGENT = "marketing-os-research-scout/1.0"
+USER_AGENT = "marketing-os-scout/1.0"
 REMEMBER_DAYS = 180
 
 SECTIONS = [
@@ -161,23 +161,32 @@ def from_hacker_news(cfg: dict, since: datetime):
                            h.get("comment_text") or h.get("story_text"), parse_date(h.get("created_at")))
 
 
+def issue_text(body: str) -> str:
+    """Drops headings, checkboxes and hidden notes: issue templates are full of them, and nobody typed them."""
+    body = re.sub(r"<!--.*?-->", " ", body[:20_000], flags=re.S)
+    return re.sub(r"^[ \t]*(?:(?:#+ |[-*] \[[ xX]\])[^\n]*|\*\*[^*\n]+\*\*:?[ \t]*)$", " ", body, flags=re.M)
+
+
 def from_github_issues(cfg: dict, since: datetime):
     """Public issues only. The token GitHub Actions provides raises the search limit; it's optional elsewhere."""
     token = os.environ.get("GITHUB_TOKEN", "")
+    # Most issues are a team's own to-do list, so ask GitHub for people who are stuck. It allows five ORs.
+    stuck = " OR ".join([f'"{g}"' for g in cfg.get("gap_phrases") or [] if not re.search(r'[*"]', g)][:5])
     first = True
     for topic in cfg["topics"]:
         for phrase in topic["phrases"]:
             if not first:
                 time.sleep(2.5 if token else 7)  # search allows 30 requests a minute with a token, 10 without
             first = False
-            query = f'"{phrase.replace(chr(34), " ")}" in:title,body is:issue is:public created:>={since.date()}'
+            query = f'"{phrase.replace(chr(34), " ")}" {f"({stuck}) " if stuck else ""}in:title,body is:issue is:public created:>={since.date()}'
             for r in get_json("https://api.github.com/search/issues?" + urlencode({
-                    "q": query, "sort": "created", "order": "desc", "per_page": 30}), token).get("items", []):
-                if (r.get("user") or {}).get("type") == "Bot":
+                    "q": query, "advanced_search": "true", "sort": "created", "order": "desc", "per_page": 100}), token).get("items", []):
+                # Skip bots, and people writing to-do lists in their own repository.
+                if (r.get("user") or {}).get("type") == "Bot" or r.get("author_association") == "OWNER":
                     continue
                 repo = "/".join(urlparse(r["html_url"]).path.split("/")[1:3])
                 yield item("talk", f"GitHub issue in {repo}", f"gh:{r['html_url']}", r.get("title"), r["html_url"],
-                           (r.get("body") or "")[:4000], parse_date(r.get("created_at")))
+                           issue_text(r.get("body") or ""), parse_date(r.get("created_at")), needs_gap=True)
 
 
 SOURCES = {
@@ -238,6 +247,9 @@ def classify(it: dict, cfg: dict) -> dict | None:
                 it["gap"] = quote_
                 why.append(f'gap phrase: "{phrase}"')
                 break
+        else:
+            if it.get("needs_gap"):  # most issues are a team's own tasks; only keep someone stuck or asking
+                return None
     return {**it, "section": section, "score": score, "reasons": why}
 
 

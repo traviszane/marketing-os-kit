@@ -22,6 +22,8 @@ jobs:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
       - run: bun run test
+      # Builds, unzips and uses every kit. Offline apart from installing two Python packages.
+      - run: bun run smoke
       # Same security gate that runs before every deploy.
       - run: bun run build
       - run: bun run verify:dist

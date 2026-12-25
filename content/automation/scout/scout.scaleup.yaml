@@ -16,17 +16,21 @@ topics:
   # must_include: optional, for phrases other fields also use. The item must contain one of these too.
   # This example is for a company that sells data pipeline monitoring.
   - name: Broken pipelines
-    phrases: ["pipeline monitoring", "silent failure", "stale data"]
-    must_include: ["data", "etl", "airflow", "dbt", "warehouse"]
+    phrases: ["airflow", "dbt", "data pipeline"]
+    must_include: ["data", "etl", "warehouse"]
   - name: Data quality
-    phrases: ["data quality checks", "schema drift", "data observability"]
+    phrases: ["data quality", "schema drift", "stale data"]
+    must_include: ["pipeline", "etl", "airflow", "dbt", "warehouse"]
 
 # If a matching item also contains one of these, it's listed as an unsolved problem, with the sentence quoted.
+# GitHub is searched with the first five, so keep your best ones at the top.
 gap_phrases:
   - "is there a way"
+  - "any workaround"
+  - "not supported"
+  - "feature request"
   - "does anyone know"
   - "has anyone"
-  - "any workaround"
   - "looking for"
   - "alternative to"
   - "alternatives to"
@@ -36,9 +40,7 @@ gap_phrases:
   - "too expensive"
   - "too slow"
   - "out of memory"
-  - "not supported"
   - "no support for"
-  - "feature request"
   - "would be great if"
   - "frustrat*"
   - "gave up"

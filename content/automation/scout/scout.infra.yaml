@@ -21,11 +21,14 @@ topics:
     must_include: ["llm", "model", "inference", "vllm", "gpu"]
 
 # If a matching item also contains one of these, it's listed as an unsolved problem, with the sentence quoted.
+# GitHub is searched with the first five, so keep your best ones at the top.
 gap_phrases:
   - "is there a way"
+  - "any workaround"
+  - "not supported"
+  - "feature request"
   - "does anyone know"
   - "has anyone"
-  - "any workaround"
   - "looking for"
   - "alternative to"
   - "alternatives to"
@@ -35,9 +38,7 @@ gap_phrases:
   - "too expensive"
   - "too slow"
   - "out of memory"
-  - "not supported"
   - "no support for"
-  - "feature request"
   - "would be great if"
   - "frustrat*"
   - "gave up"

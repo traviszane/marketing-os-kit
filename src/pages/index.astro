@@ -3,9 +3,15 @@ import "../styles/global.css";
 import { COMBINATIONS, QUESTIONS } from "../lib/config";
 import { FILE_RULES, MODULES } from "../lib/manifest";
 import { loadContent } from "../lib/content-index";
+import claimsOutput from "../data/claims-check-output.txt?raw";
 
 const content = loadContent();
 const fileCount = Object.keys(content).filter((p) => !p.startsWith("_")).length;
+// The demos show the real worked examples and the real tool output. Tests rerun both tools and compare.
+const draft = content["05-launch/example-infra/rejected-draft.md"].trim();
+const planResult = content["07-growth/example/plan-check-result.md"];
+const planTests = [...planResult.matchAll(/^\| (Pipeline|Timing|Sales capacity) \| (\w+) \| (.+) \|$/gm)].map(([, test, result, math]) => ({ test, result, math }));
+const planSummary = planResult.match(/closes about \*\*([\d,]+)\*\* of a \*\*([\d,]+)\*\* target \((\d+%)\)/)!;
 const contentJson = JSON.stringify(content).replace(/</g, "\\u003c");
 
 // Schema.org data for search and answer engines. Data only: browsers never execute it.
@@ -14,7 +20,7 @@ const jsonLd = JSON.stringify({
   "@type": "WebApplication",
   name: "Marketing OS Kit",
   url: "https://kit.traviszane.com/",
-  description: "Answer 4 questions and download a customized marketing kit of AI skills, templates, worksheets and guardrails.",
+  description: "Answer 4 questions and download a customized marketing kit for startups, AI companies, research labs, creators and local businesses.",
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
   isAccessibleForFree: true,
@@ -26,7 +32,7 @@ const jsonLd = JSON.stringify({
 const CONTACT = "mailto:travis@traviszane.com?subject=Custom%20Marketing%20OS";
 const title = "Marketing OS Kit — Travis Zane";
 const description =
-  "A Marketing OS you'll actually use. Answer 4 questions, download a customized kit of AI skills, AEO + AX templates, worksheets, and guardrails. No email gate.";
+  "A Marketing OS you'll actually use. Answer 4 questions, download a customized kit: AI skills, claims and plan checks, launch templates and guardrails. No email gate.";
 ---
 
 <!doctype html>
@@ -61,7 +67,8 @@ const description =
         </a>
         <nav class="label flex gap-5 text-muted">
           <a href="#build" class="hover:text-red">Build</a>
-          <a href="#architecture" class="hidden hover:text-red sm:inline">Architecture</a>
+          <a href="#proof" class="hidden hover:text-red sm:inline">See it work</a>
+          <a href="#architecture" class="hidden hover:text-red sm:inline">How it works</a>
         </nav>
       </div>
     </header>
@@ -75,7 +82,7 @@ const description =
         </h1>
         <div class="mt-10 grid gap-8 border-t-2 border-ink pt-6 sm:grid-cols-[1fr_auto] sm:items-end">
           <p class="max-w-xl text-lg leading-relaxed sm:text-xl">
-            No email gate. Zero AI slop. Answer 4 questions to assemble your No-Code or Builder kit in 30 seconds.
+            No email gate. Zero AI slop. Answer 4 questions to assemble your No-Code or Builder kit in 30 seconds. For early startups, Series A–C teams, AI infra companies, research labs, creators and local businesses.
           </p>
           <a
             href="#build"
@@ -88,7 +95,7 @@ const description =
           <li>{fileCount} source files</li>
           <li>Built in your browser</li>
           <li>0 cookies · 0 trackers</li>
-          <li>AEO + AX for every kit</li>
+          <li>{COMBINATIONS} kit versions</li>
           <li>Works with Claude, ChatGPT, Gemini</li>
         </ul>
       </section>
@@ -154,6 +161,9 @@ const description =
                   <span id="download-label">Answer 4 more to download</span>
                 </button>
                 <p id="zip-name" class="label mt-3 text-center text-panel-muted"></p>
+                <p id="share" hidden class="mt-3 text-center text-sm text-panel-muted">
+                  Sending this to a teammate? <a id="share-link" href="/" class="text-panel-ink underline decoration-red underline-offset-2">Link to this exact kit</a>
+                </p>
               </div>
             </div>
 
@@ -171,10 +181,58 @@ const description =
         </div>
       </section>
 
+      <!-- Proof -->
+      <section id="proof" class="scroll-mt-4 border-t-2 border-ink">
+        <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+          <p class="label text-red">See it work</p>
+          <h2 class="mt-2 max-w-3xl font-display text-4xl leading-[0.95] uppercase sm:text-6xl">It checks the work before your buyers do.</h2>
+          <p class="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
+            Two examples from the kits. The companies and numbers are fictional. The results are what the tools really return.
+          </p>
+
+          <div class="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-10">
+            <article class="min-w-0">
+              <h3 class="text-xl font-semibold">Claims check</h3>
+              <p class="mt-2 leading-relaxed text-muted">
+                Every public number needs an approved entry in your claims register, with its test conditions. In the Builder Kit this
+                runs on each pull request.
+              </p>
+              <p class="label mt-6 mb-2 text-muted">The draft</p>
+              <pre class="border border-rule p-4 font-mono text-[0.78rem] leading-relaxed whitespace-pre-wrap">{draft}</pre>
+              <p class="label mt-5 mb-2 text-muted">The check</p>
+              <pre class="bg-panel p-4 font-mono text-[0.78rem] leading-relaxed whitespace-pre-wrap text-panel-ink">{claimsOutput.trim()}</pre>
+              <p class="label mt-3 text-muted">Startup, Series A–C, AI Infra and Research Lab kits</p>
+            </article>
+
+            <article class="min-w-0">
+              <h3 class="text-xl font-semibold">Plan check</h3>
+              <p class="mt-2 leading-relaxed text-muted">
+                A growth plan can look reasonable line by line and still be impossible. This one planned for more leads than it needed. The
+                sales cycle meant most would arrive too late to close.
+              </p>
+              <p class="label mt-6 mb-2 text-muted">The result</p>
+              <div class="bg-panel p-5 text-panel-ink">
+                <p class="font-display text-3xl uppercase sm:text-4xl">Doesn't add up</p>
+                <p class="mt-2 text-panel-muted">Closes about {planSummary[1]} of a {planSummary[2]} target ({planSummary[3]}).</p>
+                <dl class="mt-5">
+                  {planTests.map((t) => (
+                    <div class="border-t border-white/10 py-3">
+                      <dt class="flex justify-between gap-4 font-semibold"><span>{t.test}</span><span class="label">{t.result}</span></dt>
+                      <dd class="mt-1 text-sm leading-relaxed text-panel-muted">{t.math}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+              <p class="label mt-3 text-muted">Series A–C and AI Infra kits</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <!-- Architecture -->
       <section id="architecture" class="scroll-mt-4 border-t-2 border-ink">
         <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-          <p class="label text-red">For hiring managers &amp; builders</p>
+          <p class="label text-red">How it works</p>
           <h2 class="mt-2 max-w-3xl font-display text-4xl leading-[0.95] uppercase sm:text-6xl">
             Code does the plumbing. AI drafts. Humans approve.
           </h2>
@@ -189,8 +247,8 @@ const description =
               <h3 class="mt-3 text-xl font-semibold">Same answers, same zip.</h3>
               <p class="mt-3 leading-relaxed text-muted">
                 Assembly is a pure function: <code class="font-mono text-[0.85em] text-ink">buildManifest(answers, paths)</code>.
-                No model picks your files. The Builder Kit's trend radar scores feeds with readable keyword weights, so every result
-                is explainable and every bug is fixable in YAML.
+                No model picks your files. The Builder Kit's checks, scouts and audits are plain Python with no AI calls, so every
+                result comes with its reason.
               </p>
             </li>
             <li class="bg-paper p-6">
@@ -207,7 +265,7 @@ const description =
               <h3 class="mt-3 text-xl font-semibold">Nothing publishes itself.</h3>
               <p class="mt-3 leading-relaxed text-muted">
                 Every skill ends its draft with "ready for review," missing facts surface as <code class="font-mono text-[0.85em] text-ink">[CONFIRM FACT]</code>,
-                and the scheduled GitHub Actions can only open a pull request or an issue for you to review.
+                and the scheduled GitHub Actions can only open a pull request or an issue for you to review. No tool in the kit can post, email or publish.
               </p>
             </li>
           </ol>
@@ -231,7 +289,7 @@ const description =
                   {
                     MODULES.map((m) => (
                       <tr class="border-t border-rule">
-                        <td class="py-2 pr-3 font-mono text-[0.8rem]">{m.folder}/</td>
+                        <td class="py-2 pr-3 font-mono text-[0.8rem]">{m.topLevel ? "README, AGENTS.md, .github/" : `${m.folder}/`}</td>
                         <td class={`label py-2 text-right ${m.when === "Always" ? "text-muted" : "text-red"}`}>{m.when}</td>
                       </tr>
                     ))
@@ -239,10 +297,10 @@ const description =
                 </tbody>
               </table>
               <p class="mt-4 text-sm leading-relaxed text-muted">
-                Inside those folders, {FILE_RULES.length} file rules tailor AEO + AX and automation to each business type
-                (LocalBusiness, SoftwareApplication, Person, or ScholarlyArticle schema) and swap in a trend radar preset. Picking Claude
-                turns each skill into an installable <code class="font-mono">SKILL.md</code> folder. Q4 rewrites <code class="font-mono">START_HERE.md</code>. Unit tests pin the exact manifest for all
-                {COMBINATIONS} answer combinations and check that no shipped file points to a file that isn't in the zip.
+                Folders are jobs, so everyone's kit has the same map. {FILE_RULES.length} file rules decide what goes inside for each
+                audience, including its schema, launch examples and scout. Picking Claude turns each skill into an installable{" "}
+                <code class="font-mono">SKILL.md</code> folder. Unit tests pin the exact file list for all {COMBINATIONS} answer
+                combinations and check that no shipped file points to a file that isn't in the zip.
               </p>
             </div>
           </div>

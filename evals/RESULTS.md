@@ -12,13 +12,13 @@ From reading the outputs side by side. These are observations, not scores:
 The first version of the skills scattered `[CONFIRM FACT]` flags through copy that was supposed to be publishable, sometimes on facts the user had supplied. We added a rule against that to every skill and reran them. Flags fell from 71 to 26. All 26 are in the quickstart review and the model release, where the skills ask for a marked gap. The first-version outputs are kept in `outputs/with-skill-v1/`.
 
 ## Method
-- 11 requests, one per skill, each with a trap: an inflated claim, a hidden regression, a missing condition (`cases/`).
+- 11 requests, one for each of the first 11 skills, each with a trap: an inflated claim, a hidden regression, a missing condition (`cases/`).
 - Checks were written before any output existed and weren't changed afterward (`cases.ts`). They cover facts and conditions only, not house formatting a model without the skill couldn't know about.
 - Fresh Claude Sonnet agents on 20 December 2026. The baseline agents saw only the requests.
 - `bun run evals --write` rescores the saved outputs. It makes no AI calls.
 
 ## Limits
-- `research-scout-skill` and `hugging-face-audit-skill` were added later and haven't been evaluated.
+- Seven newer skills haven't been evaluated. Their requests and checks are written, with harder traps such as instructions planted in a scraped post, but no output has been generated yet. They're listed under "Not run yet".
 - One run per request. Small differences would mean nothing.
 - Each agent handled five or six requests in one session, so they weren't fully independent.
 - The checks look for key facts with text patterns. They can't judge writing quality, and both sides hit the ceiling, so harder cases are needed to tell them apart.
@@ -41,6 +41,16 @@ The first version of the skills scattered `[CONFIRM FACT]` flags through copy th
 | `paper-explainer-skill` | 5/5 | 5/5 |
 | `model-release-skill` | 5/5 | 5/5 |
 | **Total** | **45/45** | **45/45** |
+
+### Not run yet
+
+- `icp-evidence-skill`
+- `win-loss-skill`
+- `board-update-skill`
+- `funding-announcement-skill`
+- `demand-scout-skill`
+- `research-scout-skill`
+- `hugging-face-audit-skill`
 
 ### Length and flags
 

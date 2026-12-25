@@ -2,12 +2,13 @@
 
 > A free marketing kit by Travis Zane. Answer 4 questions and download a customized .zip of AI skills, templates, worksheets and guardrails.
 
-The kit is for local businesses, startups, solo creators, AI infrastructure companies and AI research labs. It works with Claude, ChatGPT and Gemini. There is no email gate, account or tracking, and the zip is assembled in the visitor's browser. It costs nothing and is MIT licensed.
+The kit is for early startups, Series A to C startups, AI infrastructure companies, AI research labs, solo creators and local businesses. It works with Claude, ChatGPT and Gemini. There is no email gate, account or tracking, and the zip is assembled in the visitor's browser. It costs nothing and is MIT licensed.
 
-The No-Code Kit is documents, spreadsheets and AI skills. The Builder Kit adds Python scripts (a keyword-scored trend radar and a site audit) and a weekly GitHub Action that opens a pull request for review. The AI lab Builder Kit also has a daily research scout covering arXiv, OpenAlex, Hugging Face and Hacker News, and the AI infrastructure Builder Kit has a weekly Hugging Face audit. Nothing in the kit publishes by itself.
+The No-Code Kit is documents, spreadsheets and AI skills. The Builder Kit is a repository with Python tools and scheduled GitHub workflows. Startup and AI kits include a claims check that fails a pull request when a public number has no approved evidence. Series A to C and AI infrastructure kits include a plan check that tests a growth target against pipeline, sales cycle and sales capacity. Series A to C and AI kits include a daily scout of public sources. AI infrastructure kits include a weekly Hugging Face audit. The tools make no AI calls, and nothing in the kit publishes by itself.
 
 ## Start here
 - [Build a kit](https://kit.traviszane.com/#build): The four questions, a live file preview and the download.
+- [See it work](https://kit.traviszane.com/#proof): Real output from the claims check and plan check.
 - [How it works](https://kit.traviszane.com/#architecture): Assembly rules and design principles.
 
 ## Source

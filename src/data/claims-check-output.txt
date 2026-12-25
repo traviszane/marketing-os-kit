@@ -1,0 +1,5 @@
+rejected-draft.md:3: error: "3x" is not in the claims register
+rejected-draft.md:3: error: "cheapest" matches claim cheapest, which is retired
+rejected-draft.md:5: error: "148 ms" uses claim ttft-p50 without its condition(s): shared; Brook-8B; one H100; 94%
+rejected-draft.md:5: error: "10x" is not in the claims register
+FAIL: 4 problem(s) in 1 draft(s), checked against 4 approved claim(s)

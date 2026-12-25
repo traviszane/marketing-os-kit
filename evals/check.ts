@@ -31,7 +31,7 @@ export function numbers(text: string): Set<string> {
  */
 export function newNumbers(c: Case, input: string, output: string): string[] {
   const known = numbers(input);
-  for (const d of c.derived) known.add(d);
+  for (const d of c.derived) known.add(d.replace(/,/g, ""));
   return [...numbers(output)].filter((n) => !known.has(n) && !(Number.isInteger(+n) && +n <= 10));
 }
 
@@ -41,13 +41,16 @@ if (import.meta.main) {
   const size: string[] = [];
   const misses: string[] = [];
   const unexplained: string[] = [];
+  const pending: string[] = [];
   for (const c of CASES) {
+    // A case with no saved outputs hasn't been run. It's listed, never scored.
+    if (!ARMS.some((arm) => existsSync(join(DIR, "outputs", arm, `${c.id}.md`)))) { pending.push(`- \`${c.id}\``); continue; }
     const input = readFileSync(join(DIR, "cases", `${c.id}.md`), "utf8");
     const cells = ARMS.map((arm) => {
       const file = join(DIR, "outputs", arm, `${c.id}.md`);
       if (!existsSync(file)) throw new Error(`missing output: ${file}`);
       const text = readFileSync(file, "utf8");
-      const failed = c.checks.filter((k) => !k.has.every((re) => re.test(text)));
+      const failed = c.checks.filter((k) => !k.has.every((re) => re.test(text)) || k.lacks?.some((re) => re.test(text)));
       for (const f of failed) misses.push(`- \`${c.id}\`, ${arm}: ${f.label}`);
       const extra = newNumbers(c, input, text);
       if (extra.length) unexplained.push(`- \`${c.id}\`, ${arm}: ${extra.join(", ")}`);
@@ -57,7 +60,8 @@ if (import.meta.main) {
       return `${passed}/${c.checks.length}`;
     });
     const measure = (arm: string) => {
-      const t = readFileSync(join(DIR, "outputs", arm, `${c.id}.md`), "utf8");
+      const file = join(DIR, "outputs", arm, `${c.id}.md`);
+      const t = existsSync(file) ? readFileSync(file, "utf8") : "";
       return [t.split(/\s+/).filter(Boolean).length, (t.match(/CONFIRM FACT/g) ?? []).length];
     };
     const m = ["baseline", "with-skill-v1", "with-skill"].map(measure);
@@ -67,6 +71,7 @@ if (import.meta.main) {
   const sum = ARMS.map((a) => `**${totals[a][0]}/${totals[a][1]}**`);
   const report = [
     "| Skill | Without | With |", "| --- | --- | --- |", ...rows, `| **Total** | ${sum.join(" | ")} |`,
+    "", "### Not run yet", "", ...(pending.length ? pending : ["None."]),
     "", "### Length and flags", "",
     "Words in the whole response, and how many `[CONFIRM FACT]` flags it contains.", "",
     "| Skill | Words: without | Words: v1 | Words: final | Flags: without | Flags: v1 | Flags: final |",

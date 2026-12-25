@@ -1,5 +1,5 @@
 # Claims Check
-# On every pull request that touches drafts/ or 02-proof/, fails if a number or superlative
+# On every pull request, fails if a number or superlative
 # isn't backed by an approved claim, or is missing the conditions that make it true.
 # Every Monday, fails if an approved claim has expired, so its owner gets an email.
 # Make it a required check: Settings -> Branches -> Add rule -> Require status checks.
@@ -7,8 +7,8 @@
 name: Claims Check
 
 on:
-  pull_request:
-    paths: ["drafts/**", "02-proof/**", "automation/claims-check.py"]
+  # No path filter: GitHub leaves a required check pending forever on pull requests a filter skips.
+  pull_request: {}
   schedule:
     - cron: "0 13 * * 1" # Mondays 13:00 UTC
   workflow_dispatch: {}
