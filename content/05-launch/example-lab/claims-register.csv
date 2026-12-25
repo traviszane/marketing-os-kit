@@ -1,0 +1,5 @@
+id,status,claim,conditions,must_say,evidence,owner,checked_on,expires_on
+unsupported-citations,approved,"Answers with an unsupported citation fell from 18.4% to 11.2%, a drop of 7.2 percentage points (95% interval 4.1 to 10.3)",Table 2,"1,000 English questions; one mid-sized model; encyclopedia articles",Paper table 2,Lead author,2026-03-04,2099-12-31
+accuracy,approved,"Correct answers were 71.3% before and 70.6% after. The data fits a 4.7-point drop to a 3.3-point gain",Table 2,didn't detect a change,Paper table 2,Lead author,2026-03-04,2099-12-31
+time-cost,approved,"Generation took 1.4x as long, against 1.0x",Table 2,one mid-sized model,Paper table 2,Lead author,2026-03-04,2099-12-31
+sota,retired,State-of-the-art citation accuracy,,,Compared only with standard generation,Lead author,2026-03-04,

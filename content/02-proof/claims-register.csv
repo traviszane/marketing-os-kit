@@ -1,0 +1,2 @@
+id,status,claim,conditions,must_say,evidence,owner,checked_on,expires_on
+example-latency,draft,"Example: median response time fell from 900 ms to 600 ms","Version, hardware, workload, sample size and date","12-column table; Team plan",Link to the benchmark or source,Name,2026-01-15,2026-07-15

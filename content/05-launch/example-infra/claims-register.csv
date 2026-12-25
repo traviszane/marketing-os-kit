@@ -1,0 +1,6 @@
+id,status,claim,conditions,must_say,evidence,owner,checked_on,expires_on
+ttft-p50,approved,"Median time to first token fell 64%, from 412 ms to 148 ms","Brook-8B at FP16 on one H100 80 GB; 94% cache hit rate",shared; Brook-8B; one H100; 94%,Benchmark by Ines (1-raw-notes.md),Ines,2026-03-04,2099-12-31
+ttft-p95,approved,"p95 time to first token fell 55%, from 1,180 ms to 530 ms",Same run as ttft-p50,p95; shared prompt; Brook-8B,Benchmark by Ines (1-raw-notes.md),Ines,2026-03-04,2099-12-31
+no-gain,approved,"With no shared prompt, median time to first token went from 412 ms to 419 ms",Same run as ttft-p50,no shared prompt,Benchmark by Ines (1-raw-notes.md),Ines,2026-03-04,2099-12-31
+cache-memory,approved,The cache uses up to 20% of GPU memory by default,,by default,Changelog for v2.4.0,Ines,2026-03-04,2099-12-31
+cheapest,retired,The cheapest inference server,,,No cost data and no named competitor,Ines,2026-03-04,

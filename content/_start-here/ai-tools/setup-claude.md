@@ -4,9 +4,9 @@ You'll do two things: give Claude permanent context about your business, and ins
 
 ### 1. Create a Claude Project for your marketing
 1. In Claude, open **Projects → Create project**. Name it something like "Marketing OS."
-2. Fill in `01-brand-foundation/positioning-worksheet.md` and `01-brand-foundation/voice-guide.md` first. Rough answers beat blank ones.
-3. Upload both filled-in files to the project's **knowledge**, plus `07-guardrails/ai-use-policy.md`.
-4. Paste the full text of `01-brand-foundation/voice-skill.md` into the project's **custom instructions**.
+2. Fill in `01-foundation/positioning-worksheet.md` and `01-foundation/voice-guide.md` first. Rough answers beat blank ones.
+3. Upload both filled-in files to the project's **knowledge**, plus `01-foundation/ai-use-policy.md`.
+4. Paste the full text of `01-foundation/voice-skill.md` into the project's **custom instructions**.
 
 Every chat inside that project now starts with your positioning, voice, and rules.
 
