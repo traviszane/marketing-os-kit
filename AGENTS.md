@@ -83,8 +83,9 @@ check, scouts for Series A–C and AI Infra, `kit.py`, shareable links and the "
 Tested: every kit's setup and tools on real zips, and every workflow's own `run:` steps against live
 sources with a stand-in for `gh`.
 
-Not yet tested: the workflows on GitHub itself, installing the skills in the Claude app, and evals for the
-seven skills listed under "Not run yet" in `evals/RESULTS.md`.
+All 18 skills have been evaluated (`evals/RESULTS.md`).
+
+Not yet tested: the workflows on GitHub itself, and installing the skills in the Claude app.
 
 GitHub's issue search ignores `OR` groups unless `advanced_search=true` is set, with no error. The scout
 depends on it to find people who are stuck instead of teams' own to-do lists.

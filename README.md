@@ -32,7 +32,7 @@ This repo works the same in Google Antigravity, Gemini CLI, Claude Code or any a
 - **Test command:** `bun install && bun run test`. GitHub Actions run the same on every push.
 
 ## Do the skills help?
-`evals/` compares each skill with the same request and no skill, using fixed checks. Eleven of the 18 skills have been run; the other seven have requests and checks waiting. See [evals/RESULTS.md](evals/RESULTS.md) for results and limits. `bun run evals` rescores the saved outputs; it makes no AI calls.
+`evals/` compares each skill with the same request and no skill, using fixed checks. In short: they don't catch more problems than a clear request does. See [evals/RESULTS.md](evals/RESULTS.md) for results and limits. `bun run evals` rescores the saved outputs; it makes no AI calls.
 
 ## The tools inside the Builder Kit
 All plain Python in `content/automation/`, with public APIs or local files and no AI calls. A skill does the judging, and a person does anything public.

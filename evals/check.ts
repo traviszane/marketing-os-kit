@@ -62,6 +62,7 @@ if (import.meta.main) {
     const measure = (arm: string) => {
       const file = join(DIR, "outputs", arm, `${c.id}.md`);
       const t = existsSync(file) ? readFileSync(file, "utf8") : "";
+      if (!t) return ["–", "–"];
       return [t.split(/\s+/).filter(Boolean).length, (t.match(/CONFIRM FACT/g) ?? []).length];
     };
     const m = ["baseline", "with-skill-v1", "with-skill"].map(measure);
